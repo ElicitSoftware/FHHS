@@ -16,6 +16,7 @@ import org.flywaydb.core.api.exception.FlywayValidateException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.postgresql.ds.PGSimpleDataSource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.sql.Connection;
@@ -147,6 +148,109 @@ class ManualSchemaMigratorUpgradeTest {
         assertDoesNotThrow(() -> flywayFor("classpath:db/migration").validate(),
                 "The repaired and upgraded database must converge on db/migration");
         assertPreExistingLegacyDataUntouched();
+    }
+
+    /**
+     * UC-005 BR-007 (FHHS #107): a database a 3.0.0 pre-release installed fresh, started on an
+     * image whose migrations carry the rewritten header. Its history holds V0.0.3 to V0.0.9 and
+     * never V0.0.1 or V0.0.2, with checksums that no longer match. Read as v2.x history it was
+     * sent to db/migration-v3, where repair() marked V0.0.9 deleted and migrate() stopped on the
+     * two seeds; it must be corrected in place on the greenfield track instead.
+     */
+    @Test
+    void greenfieldInstallRecordedBeforeTheHeaderChange_isRepairedOnTheGreenfieldTrack() throws SQLException {
+        flywayFor("classpath:db/test,classpath:db/migration").migrate();
+        // A fresh install never applied the seeds; the fixture applies them only to build the survey.
+        execute("DELETE FROM survey.flyway_fhhs_history WHERE version IN ('0.0.1', '0.0.2')");
+        makeRecordedChecksumsStale();
+        assertThrows(FlywayValidateException.class, () -> flywayFor("classpath:db/migration").validate(),
+                "stale checksums must fail validation, or this test proves nothing");
+
+        migratorFor("classpath:db/migration").migrate(null);
+
+        assertConvergedWithNothingDeleted();
+    }
+
+    /**
+     * UC-005 BR-007 (FHHS #107): the same on a database that reached the greenfield track by the
+     * upgrade, or by an install from when the track still seeded: V0.0.1 and V0.0.2 are recorded,
+     * and V0.0.9, which only the greenfield track carries, is what shows where it stands.
+     */
+    @Test
+    void convergedHistoryRecordedBeforeTheHeaderChange_isRepairedOnTheGreenfieldTrack() throws SQLException {
+        flywayFor("classpath:db/test,classpath:db/migration").migrate();
+        makeRecordedChecksumsStale();
+
+        migratorFor("classpath:db/migration").migrate(null);
+
+        assertConvergedWithNothingDeleted();
+        assertEquals(2, countHistoryRows("0.0.1", "0.0.2"), "the seed rows stay in the history");
+    }
+
+    /**
+     * UC-005 BR-007: a v2.x history recorded before the header change still goes to the upgrade
+     * track. It records db/migration-v3's versions with none skipped and none beyond them, so
+     * nothing marks it as the greenfield track's.
+     */
+    @Test
+    void v2HistoryRecordedBeforeTheHeaderChange_stillTakesTheUpgradeTrack() throws SQLException {
+        flywayFor("classpath:db/test-legacy,classpath:db/migration-v3").migrate();
+        makeRecordedChecksumsStale();
+
+        migratorFor("classpath:db/test-legacy,classpath:db/migration").migrate(null);
+
+        assertDoesNotThrow(() -> flywayFor("classpath:db/test-legacy,classpath:db/migration").validate(),
+                "The repaired and upgraded database must converge on db/migration");
+        assertEquals(0, countHistoryRows("0.0.9"),
+                "V0.0.9 is applied on the next start, by the greenfield track; the upgrade start does not reach it");
+        assertPreExistingLegacyDataUntouched();
+    }
+
+    private void assertConvergedWithNothingDeleted() throws SQLException {
+        assertDoesNotThrow(() -> flywayFor("classpath:db/migration").validate(),
+                "the corrected history must validate against db/migration");
+        assertEquals(1, countHistoryRows("0.0.9"), "V0.0.9 stays applied, with no DELETE row beside it");
+        try (Connection conn = DriverManager.getConnection(container.getJdbcUrl(), OWNER_USER, PASSWORD);
+             PreparedStatement ps = conn.prepareStatement(
+                     "SELECT COUNT(*) FROM survey.flyway_fhhs_history WHERE type = 'DELETE'");
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            assertEquals(0, rs.getInt(1), "no applied migration may be marked deleted");
+        }
+    }
+
+    private void makeRecordedChecksumsStale() throws SQLException {
+        execute("UPDATE survey.flyway_fhhs_history SET checksum = checksum + 1 WHERE checksum IS NOT NULL");
+    }
+
+    private void execute(String sql) throws SQLException {
+        try (Connection conn = DriverManager.getConnection(container.getJdbcUrl(), OWNER_USER, PASSWORD);
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            assertEquals(true, ps.executeUpdate() > 0, "the statement must change the seeded history: " + sql);
+        }
+    }
+
+    /** The real migrator, configured as application.properties configures it, on this container. */
+    private ManualSchemaMigrator migratorFor(String locations) {
+        PGSimpleDataSource dataSource = new PGSimpleDataSource();
+        dataSource.setUrl(container.getJdbcUrl());
+        dataSource.setUser(OWNER_USER);
+        dataSource.setPassword(PASSWORD);
+
+        ManualSchemaMigrator migrator = new ManualSchemaMigrator();
+        migrator.ownerDataSource = dataSource;
+        migrator.schemas = "survey";
+        migrator.table = "flyway_fhhs_history";
+        migrator.configuredLocations = locations;
+        migrator.baselineOnMigrate = true;
+        migrator.baselineVersion = "0";
+        migrator.baselineDescription = "Empty Database";
+        migrator.validateOnMigrate = true;
+        migrator.connectRetries = 10;
+        migrator.surveyUser = "survey_user";
+        migrator.surveyAdminUser = "surveyadmin_user";
+        migrator.surveyReportUser = "surveyreport_user";
+        return migrator;
     }
 
     private Flyway flywayFor(String locations) {

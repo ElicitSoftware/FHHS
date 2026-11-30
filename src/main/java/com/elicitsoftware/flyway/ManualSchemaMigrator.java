@@ -20,6 +20,8 @@ import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.MigrationInfo;
+import org.flywaydb.core.api.MigrationState;
 import org.flywaydb.core.api.exception.FlywayValidateException;
 
 import java.sql.Connection;
@@ -128,9 +130,21 @@ public class ManualSchemaMigrator {
             return;
         }
 
+        List<String> upgradeLocations = greenfieldLocations.stream().map(this::toUpgradeLocation).toList();
+        if (writtenByGreenfieldTrack(upgradeLocations)) {
+            // UC-005 BR-007: the mismatch is the copyright header 3.0.0 rewrote in every
+            // migration, on a database a 3.0.0 pre-release installed or already upgraded. The
+            // upgrade track is wrong for it: repair() there would mark V0.0.9 deleted, and
+            // migrate() would stop on V0.0.1 and V0.0.2, which a fresh install never applied.
+            Log.infof("db/migration checksum mismatch on a history the greenfield track wrote "
+                    + "— correcting the recorded checksums against %s", GREENFIELD_LOCATION_SUFFIX);
+            buildFlyway(greenfieldLocations).repair();
+            buildFlyway(greenfieldLocations).migrate();
+            return;
+        }
+
         Log.infof("db/migration checksum mismatch (unupgraded v2.x history) — routing Flyway to %s",
                 UPGRADE_LOCATION_SUFFIX);
-        List<String> upgradeLocations = greenfieldLocations.stream().map(this::toUpgradeLocation).toList();
         // The files in db/migration-v3 are the ones this history recorded, but their copyright
         // header was rewritten for 3.0.0 and a header is part of a migration's checksum. repair()
         // realigns the recorded checksums of the applied versions with the files as they are now;
@@ -165,6 +179,18 @@ public class ManualSchemaMigrator {
         } catch (FlywayValidateException e) {
             return false;
         }
+    }
+
+    // UC-005 BR-007. True if the recorded history cannot have come from the upgrade track: it
+    // holds an applied version newer than any that track carries (V0.0.9 and whatever follows it
+    // exist on the greenfield track only), or it lacks a version that track would have applied
+    // before the ones recorded (V0.0.1 and V0.0.2, which the greenfield track stopped carrying).
+    // An un-upgraded v2.x history shows neither: it records db/migration-v3's versions from the
+    // first on, with none skipped and none beyond them.
+    private boolean writtenByGreenfieldTrack(List<String> upgradeLocations) {
+        return Arrays.stream(buildFlyway(upgradeLocations).info().all())
+                .map(MigrationInfo::getState)
+                .anyMatch(state -> state == MigrationState.FUTURE_SUCCESS || state == MigrationState.IGNORED);
     }
 
     private boolean historyTableExists() {
