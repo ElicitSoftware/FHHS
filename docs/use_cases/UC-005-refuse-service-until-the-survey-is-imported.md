@@ -87,6 +87,10 @@ Every survey at a site reports in a schema of its own, whose name a site derives
 
 The migrations that seeded the survey, its report definitions and its post-survey action are gone from the greenfield track; the definition file carries all three. What remains (grants, sequence hygiene) runs on an empty database; the indexes on the star schema are Survey's, created per survey schema by its ETL. The frozen upgrade track for pre-V3 databases still seeds, and those databases keep their survey. A database that once applied the removed versions still validates cleanly against the greenfield track, because a recorded version the track no longer carries is tolerated rather than read as an un-upgraded history.
 
+### BR-007: A history the greenfield track wrote stays on it
+
+A recorded checksum that disagrees with the greenfield track does not by itself mean an un-upgraded history: 3.0.0 rewrote the copyright header of every migration, and a header is part of a migration's checksum, so a database a 3.0.0 pre-release installed or upgraded disagrees too. The system tells the two apart by what the history holds. A history with an applied version newer than any the upgrade track carries, or without a version the upgrade track would have applied first, was written by the greenfield track: its recorded checksums are corrected against the greenfield track and it migrates there. Every other disagreeing history goes to the upgrade track, as before. Neither path asks for a manual `flyway repair`.
+
 ---
 
 ## Reference
@@ -99,7 +103,8 @@ resolved qualifier), `FamilyHistoryReportService.psaId()` (BR-004) and the `*:mi
 `ManualSchemaMigrator` (BR-005). `DatabaseHealthCheck` reports "Database connection failed" and logs the cause (NFR-010). The former seeds live on as the test
 fixture under `src/test/resources/db/test`, so the tests run against the real survey structure.
 Verified by `FamilyHistorySurveyCheckTest`, `FamilyHistorySurveyRequiredFilterTest`,
-`PostSurveyActionResolutionTest` and `ManualSchemaMigratorUpgradeTest`.
+`PostSurveyActionResolutionTest` and `ManualSchemaMigratorUpgradeTest`. BR-007 (FHHS #107):
+`ManualSchemaMigrator.writtenByGreenfieldTrack`, verified by `ManualSchemaMigratorUpgradeTest`.
 
 ### Status Values
 
