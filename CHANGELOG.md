@@ -1,9 +1,9 @@
-# Elicit FHHS 3.0.0-rc.1
+# Elicit FHHS 3.0.0-rc.2
 
-**Release date:** to be set when tagged
+**Release date:** 2026-11-20, reissued 2026-11-23 and 2026-11-30
 
 FHHS is released with the Elicit platform, at the platform's version. The platform's release
-notes (`docs/release-notes/3.0.0-rc.1.md` in the umbrella repository, ElicitSoftware/Elicit)
+notes (`docs/release-notes/3.0.0-rc.2.md` in the umbrella repository, ElicitSoftware/Elicit)
 cover the upgrade from 2.x and the changes FHHS shares with Survey and Admin; what concerns FHHS
 in particular:
 
@@ -28,7 +28,12 @@ in particular:
 - Report output is encoded and report requests are validated; a failing report service's answer
   stays out of the report and the log (UC-004 BR-004).
 - SVG rendering refuses external resources and scripts; Apache Batik 1.20.
-- SFTP moves to `com.github.mwiede:jsch`.
+- SFTP moves to `com.github.mwiede:jsch`, and the values placed in the SFTP metadata file are
+  XML-escaped (UC-004 BR-005).
+- Elicit Software LLC is the copyright holder; `LICENSE.MD` states that portions were contributed
+  by The Regents of the University of Michigan. The new file headers change every migration's
+  checksum, and FHHS corrects the recorded ones on its first start, so no `flyway repair` is
+  needed.
 - Survey definition fixes: every placeholder is delimited, `{S1}` on the Mother and Father steps
   is filled from an answer, and defaultless placeholders get an empty default.
 
