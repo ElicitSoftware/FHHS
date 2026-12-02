@@ -552,7 +552,7 @@ public class FamilyHistoryReportService {
         values.put("Email", nullSafe(status.getEmail()));
         values.put("Phone", nullSafe(status.getPhone()));
         values.put("DepartmentName", nullSafe(status.getDepartmentName()));
-        values.put("DepartmentID", Long.toString(status.getDepartmentId()));
+        values.put("DepartmentID", status.getDepartmentId() != null ? Long.toString(status.getDepartmentId()) : "");
         values.put("AccessCode", nullSafe(status.getAccessCode()));
         values.put("Status", nullSafe(status.getStatus()));
         values.put("Created", nullSafe(status.getCreated()));

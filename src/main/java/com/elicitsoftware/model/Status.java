@@ -196,7 +196,7 @@ public class Status extends PanacheEntityBase {
      * conjunction with departmentName for organizational tracking.</p>
      */
     @Column(name = "department_id")
-    private long department_id;
+    private Long department_id;
 
     /**
      * Unique access code for survey participation.
@@ -495,22 +495,23 @@ public class Status extends PanacheEntityBase {
     /**
      * Gets the department identifier this participant belongs to.
      *
-     * @return the department ID
+     * @return the department ID, or {@code null} for a respondent with no subject record
+     *         (one auto-registered by access code), whose row of the view has no department
      * @since 1.0
      * @see #getDepartmentName()
      */
-    public long getDepartmentId() {
+    public Long getDepartmentId() {
         return department_id;
     }
 
     /**
      * Sets the department identifier this participant belongs to.
      *
-     * @param departmentId the department ID to set
+     * @param departmentId the department ID to set, or {@code null} for none
      * @since 1.0
      * @see #setDepartmentName(String)
      */
-    public void setDepartmentId(long departmentId) {
+    public void setDepartmentId(Long departmentId) {
         this.department_id = departmentId;
     }
 
