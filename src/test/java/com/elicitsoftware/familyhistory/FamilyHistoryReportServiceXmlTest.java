@@ -84,6 +84,18 @@ class FamilyHistoryReportServiceXmlTest {
         assertFalse(xml.contains("null"), "a null field must never render the literal string 'null': " + xml);
     }
 
+    /** UC-004 BR-005, BR-007 (issue #113): a respondent with no subject record has no department. */
+    @Test
+    void generateXmlMetadata_departmentIdNull_substitutesEmptyString() throws Exception {
+        FamilyHistoryReportService service = newService("<d>{DepartmentID}</d><n>{DepartmentName}</n>");
+        Status status = statusWith(1L, "X", "Jane");
+        status.setDepartmentId(null);
+
+        String xml = invokeGenerateXmlMetadata(service, status);
+
+        assertEquals("<d></d><n></n>", xml);
+    }
+
     @Test
     void generateXmlMetadata_dobNull_substitutesEmptyString() throws Exception {
         FamilyHistoryReportService service = newService("<dob>{Dob}</dob>");

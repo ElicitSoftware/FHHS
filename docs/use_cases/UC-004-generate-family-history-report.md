@@ -62,6 +62,13 @@
 
 1. The system answers 404 with a fixed sentence and starts no delivery. Use case ends.
 
+### A6: Respondent Has No Subject Record
+
+**Trigger:** The respondent has no subject record (BR-010) (step 2).
+**Flow:**
+
+1. The system acknowledges the request as accepted, logs one warning naming the respondent ID, and generates, uploads and records nothing. Use case ends.
+
 ## Postconditions
 
 ### Success Postconditions
@@ -93,7 +100,7 @@ The set of reports assembled into the combined PDF is determined by the survey's
 
 ### BR-005: XML Metadata Placeholders
 
-The XML metadata file is built from the configurable `family.history.sftp.xml.template`. The template may use `{RespondentId}`, `{Xid}`, `{SurveyId}`, `{FirstName}`, `{LastName}`, `{MiddleName}`, `{Dob}`, `{Email}`, `{Phone}`, `{DepartmentName}`, `{DepartmentID}`, `{AccessCode}` (the respondent's survey access code), `{Status}`, `{Created}`, and `{Finalized}`. A missing value is substituted as empty text, and any other placeholder, including the former `{Token}`, is left unchanged. The template is filled in a single pass: text that arrives in a value is placed as it is and is never read as a placeholder, so a value that happens to contain `{AccessCode}` stays that literal text. Every value is XML-escaped as it is placed: `&`, `<`, `>`, `"` and `'` become `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&apos;`, so a value is always text, in an element or in an attribute quoted either way, and can neither break the file nor add an element to it. A character XML 1.0 does not allow (a control character other than tab, line feed and carriage return, an unpaired surrogate, U+FFFE or U+FFFF) is left out. A receiving system that parses the file reads each value exactly as it was recorded. For a value that contains none of these characters and no placeholder text the file is byte for byte what sequential substitution produced.
+The XML metadata file is built from the configurable `family.history.sftp.xml.template`. The template may use `{RespondentId}`, `{Xid}`, `{SurveyId}`, `{FirstName}`, `{LastName}`, `{MiddleName}`, `{Dob}`, `{Email}`, `{Phone}`, `{DepartmentName}`, `{DepartmentID}`, `{AccessCode}` (the respondent's survey access code), `{Status}`, `{Created}`, and `{Finalized}`. A missing value, the department's ID included, is substituted as empty text, and any other placeholder, including the former `{Token}`, is left unchanged. The template is filled in a single pass: text that arrives in a value is placed as it is and is never read as a placeholder, so a value that happens to contain `{AccessCode}` stays that literal text. Every value is XML-escaped as it is placed: `&`, `<`, `>`, `"` and `'` become `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&apos;`, so a value is always text, in an element or in an attribute quoted either way, and can neither break the file nor add an element to it. A character XML 1.0 does not allow (a control character other than tab, line feed and carriage return, an unpaired surrogate, U+FFFE or U+FFFF) is left out. A receiving system that parses the file reads each value exactly as it was recorded. For a value that contains none of these characters and no placeholder text the file is byte for byte what sequential substitution produced.
 
 ### BR-006: Delivery Only to a Verified Server
 
@@ -101,7 +108,7 @@ The report carries PHI, so it is handed only to a server that proves it holds a 
 
 ### BR-007: File Names Come From a Usable XID
 
-The PDF is `<XID>.pdf` and the metadata file `<XID>-index.xml`, written in the configured directory. An XID that is missing or blank, is `.` or `..`, or contains `/`, `\` or a control character cannot name a file: the execution fails before anything is generated or uploaded (A1), and the recorded error and the log never carry the value. Correcting the XID in Admin lets the next sweep deliver it (A2). Any other XID names the files exactly as before (NFR-012). Two respondents with the same XID are the same subject to the receiving system; the later delivery replaces the earlier file.
+The PDF is `<XID>.pdf` and the metadata file `<XID>-index.xml`, written in the configured directory. An XID that is missing or blank, is `.` or `..`, or contains `/`, `\` or a control character cannot name a file: the execution fails before anything is generated or uploaded (A1), and the recorded error and the log never carry the value. Correcting the XID in Admin lets the next sweep deliver it (A2). Any other XID names the files exactly as before (NFR-012). Two respondents with the same XID are the same subject to the receiving system; the later delivery replaces the earlier file. A respondent with no subject record has no XID at all and is not delivered (A6, BR-010); this rule is about a subject whose XID can be corrected.
 
 ### BR-008: Delivery Is Logged by Respondent ID
 
@@ -110,6 +117,10 @@ Progress and failure records name the respondent ID, the kind of file (PDF, XML 
 ### BR-009: A Failed Request Explains Without Internals
 
 When the request cannot be started, the caller gets 500 with a fixed sentence; the cause is logged with the respondent ID (NFR-010).
+
+### BR-010: A Respondent Without a Subject Is Skipped
+
+A respondent with no subject record, which is what one auto-registered by access code is (Survey UC-001 BR-002), has no XID, name, date of birth, contact details or department, so there is nothing to name the delivery files and no subject for the receiving system to file them under. With delivery enabled, the request for such a respondent is acknowledged like any other (BR-001) and skipped: one WARN names the respondent ID and says why, nothing is generated or uploaded, and no execution is recorded, so the sweep has nothing to retry (BR-002). With delivery disabled nothing is done for any respondent (A3) and no warning is logged.
 
 ---
 
