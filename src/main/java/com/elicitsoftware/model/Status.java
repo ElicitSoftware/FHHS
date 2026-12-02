@@ -255,6 +255,17 @@ public class Status extends PanacheEntityBase {
     }
 
     /**
+     * Whether the respondent has a subject record. One auto-registered by access code has none:
+     * the view gives such a row the respondent's ID negated as its ID, which no subject's ID can
+     * be (Admin V0.0.27), and no XID, name, contact details or department.
+     *
+     * @return {@code false} for a respondent with no subject record
+     */
+    public boolean hasSubject() {
+        return id >= 0;
+    }
+
+    /**
      * Gets the unique identifier for this status record.
      *
      * @return the status record ID

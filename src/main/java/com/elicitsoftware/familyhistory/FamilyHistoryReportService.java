@@ -269,6 +269,13 @@ public class FamilyHistoryReportService {
             return CompletableFuture.completedFuture(null);
         }
 
+        // UC-004 A6, BR-010: no subject, so no XID to name the files and nobody to file them under.
+        if (!status.hasSubject()) {
+            Log.warnv("Respondent {0} has no subject record (auto-registered by access code): "
+                    + "no family history report is delivered for it", status.getRespondentId());
+            return CompletableFuture.completedFuture(null);
+        }
+
         CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
             // Call the transactional method to do the actual work
             try {
