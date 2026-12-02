@@ -62,6 +62,13 @@
 
 1. The system answers 404 with a fixed sentence and starts no delivery. Use case ends.
 
+### A6: Respondent Has No Subject Record
+
+**Trigger:** The respondent has no subject record (BR-010) (step 2).
+**Flow:**
+
+1. The system acknowledges the request as accepted, logs one warning naming the respondent ID, and generates, uploads and records nothing. Use case ends.
+
 ## Postconditions
 
 ### Success Postconditions
@@ -101,7 +108,7 @@ The report carries PHI, so it is handed only to a server that proves it holds a 
 
 ### BR-007: File Names Come From a Usable XID
 
-The PDF is `<XID>.pdf` and the metadata file `<XID>-index.xml`, written in the configured directory. An XID that is missing or blank, is `.` or `..`, or contains `/`, `\` or a control character cannot name a file: the execution fails before anything is generated or uploaded (A1), and the recorded error and the log never carry the value. Correcting the XID in Admin lets the next sweep deliver it (A2). Any other XID names the files exactly as before (NFR-012). Two respondents with the same XID are the same subject to the receiving system; the later delivery replaces the earlier file. A respondent with no subject record, which is what one auto-registered by access code is (Survey UC-001 BR-002), has no XID, name, contact details or department: the request for it is accepted like any other (BR-001), with delivery enabled its execution fails by this rule (A1), and with delivery disabled nothing is done for it (A3).
+The PDF is `<XID>.pdf` and the metadata file `<XID>-index.xml`, written in the configured directory. An XID that is missing or blank, is `.` or `..`, or contains `/`, `\` or a control character cannot name a file: the execution fails before anything is generated or uploaded (A1), and the recorded error and the log never carry the value. Correcting the XID in Admin lets the next sweep deliver it (A2). Any other XID names the files exactly as before (NFR-012). Two respondents with the same XID are the same subject to the receiving system; the later delivery replaces the earlier file. A respondent with no subject record has no XID at all and is not delivered (A6, BR-010); this rule is about a subject whose XID can be corrected.
 
 ### BR-008: Delivery Is Logged by Respondent ID
 
@@ -110,6 +117,10 @@ Progress and failure records name the respondent ID, the kind of file (PDF, XML 
 ### BR-009: A Failed Request Explains Without Internals
 
 When the request cannot be started, the caller gets 500 with a fixed sentence; the cause is logged with the respondent ID (NFR-010).
+
+### BR-010: A Respondent Without a Subject Is Skipped
+
+A respondent with no subject record, which is what one auto-registered by access code is (Survey UC-001 BR-002), has no XID, name, date of birth, contact details or department, so there is nothing to name the delivery files and no subject for the receiving system to file them under. With delivery enabled, the request for such a respondent is acknowledged like any other (BR-001) and skipped: one WARN names the respondent ID and says why, nothing is generated or uploaded, and no execution is recorded, so the sweep has nothing to retry (BR-002). With delivery disabled nothing is done for any respondent (A3) and no warning is logged.
 
 ---
 
