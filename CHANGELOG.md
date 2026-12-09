@@ -3,7 +3,7 @@
 **Release date:** 2026-11-20, reissued 2026-11-23 and 2026-11-30
 
 FHHS is released with the Elicit platform, at the platform's version. The platform's release
-notes (`docs/release-notes/3.0.0-rc.2.md` in the umbrella repository, ElicitSoftware/Elicit)
+notes (`docs/release-notes/3.0.0-rc.2.md` in the umbrella repository, ElicitSoftware/ElicitSurvey)
 cover the upgrade from 2.x and the changes FHHS shares with Survey and Admin; what concerns FHHS
 in particular:
 
