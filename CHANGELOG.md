@@ -1,9 +1,9 @@
-# Elicit FHHS 3.0.0-rc.2
+# Elicit FHHS 3.0.0-rc.3
 
-**Release date:** 2026-11-20, reissued 2026-11-23 and 2026-11-30
+**Release date:** not yet set
 
 FHHS is released with the Elicit platform, at the platform's version. The platform's release
-notes (`docs/release-notes/3.0.0-rc.2.md` in the umbrella repository, ElicitSoftware/ElicitSurvey)
+notes (`docs/release-notes/3.0.0-rc.3.md` in the umbrella repository, ElicitSoftware/ElicitSurvey)
 cover the upgrade from 2.x and the changes FHHS shares with Survey and Admin; what concerns FHHS
 in particular:
 
@@ -36,6 +36,9 @@ in particular:
   needed.
 - Survey definition fixes: every placeholder is delimited, `{S1}` on the Mother and Father steps
   is filled from an answer, and defaultless placeholders get an empty default.
+- A respondent with no subject record, which is what one auto-registered by access code is,
+  can be read, and with SFTP delivery enabled its delivery is skipped with one warning naming
+  the respondent ID (#113, UC-004 BR-010). New in 3.0.0-rc.3.
 
 # Elicit FHHS 0.8.0 (2025-04-30)
 
