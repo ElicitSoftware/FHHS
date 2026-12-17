@@ -13,6 +13,8 @@ package com.elicitsoftware.model;
 
 import com.elicitsoftware.test.LogCapture;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
@@ -384,6 +386,31 @@ class FamilyManagerTest {
 
         assertEquals(6, sibling.Momid);
         assertEquals(-1, sibling.Dadid);
+    }
+
+    /**
+     * UC-003 BR-005 (#124): a sibling's cancers are in a row of their own, which names no shared
+     * parent; whichever row comes first, the sibling stays a half-sibling and keeps the cancer.
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "father, false, 5, -2", "father, true, 5, -2",
+            "mother, false, -1, 6", "mother, true, -1, 6"})
+    void halfSiblingWithACancerRow_staysLinkedToTheSharedParentOnly(
+            String sharedParent, boolean cancerRowFirst, int dadId, int momId) {
+        FamilyHistoryRecord demographics = rec("Sibling", "Male", 20, "alive").stepInstance("1").sharedParent(sharedParent).build();
+        FamilyHistoryRecord cancers = rec("Sibling", null, null, null).stepInstance("1").breastCancer("yes", 18, "no").build();
+        FamilyManager manager = newManager();
+        manager.addFamily(List.of(
+                rec("Proband", "Female", 40, "alive").build(),
+                cancerRowFirst ? cancers : demographics,
+                cancerRowFirst ? demographics : cancers));
+
+        FamilyMember sibling = findByName(manager.getFamily(), "Sibling_1");
+
+        assertEquals(dadId, sibling.Dadid);
+        assertEquals(momId, sibling.Momid);
+        assertEquals("18", sibling.Breast_Cancer);
     }
 
     @Test

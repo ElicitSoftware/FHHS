@@ -385,11 +385,15 @@ public class Person {
     }
 
     /**
-     * Sets the shared parent indicator for family relationship tracking.
+     * Sets the shared parent indicator for family relationship tracking. An empty value is
+     * ignored: a person's answers come in several rows and only one names the shared parent
+     * (UC-003 BR-005).
      * @param sharedParent the shared parent indicator to set
      */
     public void setSharedParent(String sharedParent) {
-        SharedParent = sharedParent;
+        if(sharedParent != null && !sharedParent.isEmpty()) {
+            SharedParent = sharedParent;
+        }
     }
 
     /**
