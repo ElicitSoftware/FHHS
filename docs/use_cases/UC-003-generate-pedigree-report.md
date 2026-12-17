@@ -72,6 +72,10 @@ The call to `pedigree.url` always carries `Authorization: Bearer <service token>
 
 The respondent's children, their siblings, and each parent's siblings are numbered, named (Child 1, Child 2, ...) and sent to the Pedigree Drawing Service in the order the respondent entered them, compared as numbers, so the tenth follows the ninth. The service draws the children of one couple left to right in that order, so the same family is drawn the same way every time. The respondent and each parent are the exception: the drawing places them beside their partner. The survey does not ask for birth order; a respondent who enters relatives oldest first gets them drawn oldest first.
 
+### BR-005: A Half-Sibling Is Linked to the Shared Parent Only
+
+A sibling the respondent described as a half-sibling is linked to the parent they share and to an unknown other parent. A sibling with no shared parent recorded is linked to both of the respondent's parents. A relative's answers are recorded in several rows, and a row that carries no shared parent, such as the one with their cancers, never removes the one another row gave.
+
 ---
 
 ## Reference
