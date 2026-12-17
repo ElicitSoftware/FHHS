@@ -123,6 +123,12 @@ public class CancerHistoryRepository {
      * The view lives in the Family History Survey's own reporting schema, whose name is read
      * from {@code survey.surveys.report_schema} for every call and validated before it is
      * spliced in (UC-005 BR-006); a schema name cannot be a bind parameter.
+     * <p>
+     * The relatives of one step come in the order the respondent entered them:
+     * {@code step_instance}, an integer in the view, counts them from 1. {@link FamilyManager}
+     * numbers and names them, and the pedigree draws them, in the order of these rows
+     * (UC-003 BR-004).
+     * </p>
      *
      * @param respondentId the respondent identifier
      * @return list of FamilyHistoryRecord objects with complete family data
@@ -198,7 +204,7 @@ public class CancerHistoryRepository {
                     f.multiple_thyroid_cancers
                 FROM <SCHEMA>.fact_sections_view f
                 WHERE f.respondent_id = ?1
-                ORDER BY f.relationship, f.step
+                ORDER BY f.relationship, f.step, f.step_instance
                 """.replace("<SCHEMA>", surveyCheck.requireReportSchema());
 
         var query = entityManager.createNativeQuery(sql);
