@@ -12,6 +12,7 @@ package com.elicitsoftware.familyhistory;
  */
 
 import com.elicitsoftware.common.security.ServiceToken;
+import com.elicitsoftware.common.security.SiteServices;
 import com.elicitsoftware.model.ReportDefinition;
 import com.elicitsoftware.response.ReportResponse;
 import com.elicitsoftware.test.LogCapture;
@@ -30,6 +31,8 @@ import java.lang.reflect.Method;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -59,6 +62,9 @@ class PDFServiceCallReportTest {
 
     /** The token the service under test holds; by default one that trusts the stand-in's origin. */
     private ServiceToken serviceToken;
+
+    /** The site-service mapping the service under test holds; by default none. */
+    private Map<String, String> siteServiceMapping = Map.of();
 
     /** The read timeout the service under test uses; null leaves the one it ships with. */
     private Duration readTimeout;
@@ -102,6 +108,8 @@ class PDFServiceCallReportTest {
         try {
             PDFService service = new PDFService();
             service.serviceToken = serviceToken != null ? serviceToken : ServiceCalls.serviceToken();
+            Map<String, String> mapping = siteServiceMapping;
+            service.siteServices = new SiteServices(key -> Optional.ofNullable(mapping.get(key)));
             if (readTimeout != null) {
                 service.reportReadTimeout = readTimeout;
             }
@@ -211,6 +219,96 @@ class PDFServiceCallReportTest {
 
         assertEquals(0, calls.get(), "no request may leave without the token");
         assertEquals("Error: Cancer Summary", response.title);
+        assertTrue(response.innerHTML.contains("service token not configured"), response.innerHTML);
+    }
+
+    /**
+     * UC-006 BR-010, BR-006: a report address naming a mapped site service is called at the
+     * mapped address followed by its path, and carries the token although that origin is not
+     * listed as trusted.
+     */
+    @Test
+    void callReport_mappedSiteService_isCalledWithTheToken() throws Exception {
+        serviceToken = ServiceCalls.serviceToken("http://localhost:1");
+        String url = startServer(200, "application/json", OK_BODY);
+        java.util.concurrent.atomic.AtomicReference<String> path = new java.util.concurrent.atomic.AtomicReference<>();
+        server.removeContext("/");
+        server.createContext("/", exchange -> {
+            path.set(exchange.getRequestURI().getPath());
+            presentedAuthorization = exchange.getRequestHeaders().getFirst("Authorization");
+            calls.incrementAndGet();
+            byte[] bytes = OK_BODY.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+        });
+        siteServiceMapping = Map.of("elicit.services.fhhs.url", url + "prefix/");
+
+        try (LogCapture log = LogCapture.start()) {
+            ReportResponse response = invokeCallReport("{service:fhhs}/casummary/report", 42L);
+
+            assertEquals(1, calls.get());
+            assertEquals("/prefix/casummary/report", path.get());
+            assertEquals("Bearer " + ServiceCalls.TOKEN, presentedAuthorization);
+            assertEquals("<p>ok</p>", response.innerHTML);
+            assertFalse(log.contains("ELICIT_SERVICE_TRUSTED_ORIGINS"), log.text());
+        }
+    }
+
+    /** UC-006 A9: an unmapped site service is not called, and the section names the setting. */
+    @Test
+    void callReport_unmappedSiteService_makesNoCallAndNamesTheSetting() throws Exception {
+        startServer(200, "application/json", OK_BODY);
+
+        try (LogCapture log = LogCapture.start()) {
+            ReportResponse response = invokeCallReport("{service:fhhs}/casummary/report", 42L);
+
+            assertEquals(0, calls.get());
+            String sentence = "The Cancer Summary report could not be generated (site service 'fhhs' is not mapped: "
+                    + "set elicit.services.fhhs.url (ELICIT_SERVICES_FHHS_URL)).";
+            assertEquals("Error: Cancer Summary", response.title);
+            assertEquals(sentence, response.innerHTML);
+            assertEquals(sentence, response.pdf.content[0].text);
+            assertTrue(log.contains("ELICIT_SERVICES_FHHS_URL"), log.text());
+        }
+    }
+
+    /** UC-006 A9: a site service mapped to something that is not a usable address is not called. */
+    @Test
+    void callReport_wronglyMappedSiteService_makesNoCall() throws Exception {
+        String url = startServer(200, "application/json", OK_BODY);
+        siteServiceMapping = Map.of("elicit.services.fhhs.url", url + "?x=1");
+
+        ReportResponse response = invokeCallReport("{service:fhhs}/casummary/report", 42L);
+
+        assertEquals(0, calls.get());
+        assertTrue(response.innerHTML.contains("not mapped to a usable address"), response.innerHTML);
+    }
+
+    /** UC-006 A9: a malformed reference is not called and its section says so. */
+    @Test
+    void callReport_malformedSiteServiceReference_makesNoCall() throws Exception {
+        String url = startServer(200, "application/json", OK_BODY);
+        siteServiceMapping = Map.of("elicit.services.fhhs.url", url);
+
+        ReportResponse response = invokeCallReport("{service:FHHS}/casummary/report", 42L);
+
+        assertEquals(0, calls.get());
+        assertTrue(response.innerHTML.contains("malformed site service reference"), response.innerHTML);
+    }
+
+    /** UC-006 A3 before BR-010: with no token configured a mapped site service is not called either. */
+    @Test
+    void callReport_mappedSiteServiceWithoutAToken_makesNoCall() throws Exception {
+        serviceToken = ServiceCalls.serviceTokenNotConfigured();
+        String url = startServer(200, "application/json", OK_BODY);
+        siteServiceMapping = Map.of("elicit.services.fhhs.url", url);
+
+        ReportResponse response = invokeCallReport("{service:fhhs}/casummary/report", 42L);
+
+        assertEquals(0, calls.get());
         assertTrue(response.innerHTML.contains("service token not configured"), response.innerHTML);
     }
 

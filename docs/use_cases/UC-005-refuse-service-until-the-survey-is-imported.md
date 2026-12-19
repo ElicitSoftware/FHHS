@@ -11,7 +11,7 @@
 
 ## Preconditions
 
-- The database schema exists (Survey has created it) and FHHS's own migrations have run. None of them creates the survey any more: a deployment imports `FHHS/family-history-survey.elicit` through Admin's Apply Survey Definition screen.
+- The database schema exists (Survey has created it) and FHHS's own migrations have run. None of them creates the survey any more: a deployment imports `FHHS/family-history-survey.elicit` through Admin's Apply Survey Definition screen. The file names FHHS's reports and post-survey action as the site service `fhhs` (`{service:fhhs}/...`), which the site maps on Survey, Admin and FHHS, so it is applied as shipped (umbrella UC-021 BR-004; UC-006 BR-010).
 - FHHS is configured with the key of the survey it serves (`family.history.survey.key`).
 - Reports read the survey's own reporting schema, the one Survey creates for it on its first build and names on `survey.surveys.report_schema` (Survey UC-008 BR-006). Admin's Apply Survey Definition asks Survey for that build as part of the apply.
 

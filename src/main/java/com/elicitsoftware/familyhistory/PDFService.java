@@ -12,6 +12,7 @@ package com.elicitsoftware.familyhistory;
  */
 
 import com.elicitsoftware.common.security.ServiceToken;
+import com.elicitsoftware.common.security.SiteServices;
 import com.elicitsoftware.model.ReportDefinition;
 import com.elicitsoftware.model.Respondent;
 import com.elicitsoftware.request.ReportRequest;
@@ -185,6 +186,13 @@ public class PDFService {
      */
     @Inject
     ServiceToken serviceToken;
+
+    /**
+     * Resolves a report address that names a site service, {@code {service:<name>}/...}
+     * (UC-006 BR-010).
+     */
+    @Inject
+    SiteServices siteServices;
 
     /**
      * Generates a PDF report for a specific respondent.
@@ -853,10 +861,13 @@ public class PDFService {
     /**
      * Calls a report service endpoint to generate report content.
      *
-     * <p>UC-004 BR-004: the address comes with the survey definition, so the service token goes
-     * with the call only when the address's origin is one the deployment trusts (UC-006 BR-006).
-     * No redirect is followed, and with no token configured the call is not made. The call is
-     * bounded by {@link #REPORT_CONNECT_TIMEOUT} and the read timeout (NFR-013).</p>
+     * <p>UC-004 BR-004: the address comes with the survey definition. One that names a site
+     * service is called at the address the deployment maps the name to, and carries the service
+     * token (UC-006 BR-010); a site service that cannot be resolved is not called, and its section
+     * names the setting to correct (UC-006 A9). A full address carries the token only when its
+     * origin is one the deployment trusts (UC-006 BR-006). No redirect is followed, and with no
+     * token configured the call is not made. The call is bounded by
+     * {@link #REPORT_CONNECT_TIMEOUT} and the read timeout (NFR-013).</p>
      *
      * @param rpt the report definition containing the service URL
      * @param respondentId the respondent ID for the report
@@ -870,13 +881,16 @@ public class PDFService {
                 // UC-006 A3: never an unauthenticated call "to see"; the report's section says why.
                 throw new IllegalStateException(ServiceToken.NOT_CONFIGURED);
             }
-            URI uri = new URI(rpt.url);
+            boolean siteService = SiteServices.namesSiteService(rpt.url);
+            URI uri = siteService ? siteServices.resolve(rpt.url) : new URI(rpt.url);
             RestClientBuilder builder = RestClientBuilder.newBuilder()
                     .baseUri(uri)
                     .followRedirects(false)
                     .connectTimeout(REPORT_CONNECT_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS)
                     .readTimeout(reportReadTimeout.toMillis(), TimeUnit.MILLISECONDS);
-            String authorization = serviceToken.authorizationFor(uri).orElse(null);
+            // UC-006 BR-006, BR-010: a mapped site service is deployment configuration, as pedigree.url is.
+            String authorization = (siteService ? serviceToken.authorization() : serviceToken.authorizationFor(uri))
+                    .orElse(null);
             if (authorization != null) {
                 // Sent, never recorded: nothing here logs the request or its headers.
                 builder.register((ClientRequestFilter) context ->
@@ -891,6 +905,11 @@ public class PDFService {
             ReportService reportService = builder.build(ReportService.class);
             ReportResponse reportResponse = reportService.callReport(request);
             return reportResponse;
+        } catch (SiteServices.UnresolvedSiteService e) {
+            // UC-006 A9: configuration, not respondent data; the call was not made.
+            Log.warnv("The {0} report was not called for respondent {1}: {2}", rpt.name, respondentId,
+                    e.getMessage());
+            return errorReport(rpt.name, e.getMessage());
         } catch (jakarta.ws.rs.WebApplicationException e) {
             // NFR-010: the report gets the status only; what the service answered stays out of it,
             // and out of the log too (NFR-009: it may be a report payload).
