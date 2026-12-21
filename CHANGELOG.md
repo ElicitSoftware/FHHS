@@ -1,9 +1,9 @@
-# Elicit FHHS 3.0.0-rc.3
+# Elicit FHHS 3.0.0-rc.4
 
-**Release date:** 2026-12-14
+**Release date:** 2026-12-21
 
 FHHS is released with the Elicit platform, at the platform's version. The platform's release
-notes (`docs/release-notes/3.0.0-rc.3.md` in the umbrella repository, ElicitSoftware/ElicitSurvey)
+notes (`docs/release-notes/3.0.0-rc.4.md` in the umbrella repository, ElicitSoftware/ElicitSurvey)
 cover the upgrade from 2.x and the changes FHHS shares with Survey and Admin; what concerns FHHS
 in particular:
 
@@ -21,6 +21,14 @@ in particular:
 - **No default database passwords.**
 - **Removed:** `GET /familyhistory/health` (use `/q/health/ready`) and the endpoints under
   `/familyhistory/debug`.
+- **The definition names FHHS as the site service `fhhs`.** `family-history-survey.elicit`
+  names its three reports and its post-survey action as `{service:fhhs}/...` instead of a host.
+  A site maps the name once, with `ELICIT_SERVICES_FHHS_URL` (`elicit.services.fhhs.url`) on
+  Survey, Admin and FHHS; an unmapped service is not called (umbrella UC-020 BR-010, UC-006
+  BR-010). New in 3.0.0-rc.4.
+- **Relatives are numbered in the order they were entered** (#116). `Child_1`, `Aunt_2` and so
+  on follow the entry order, so a regenerated report can number relatives differently from an
+  older one. New in 3.0.0-rc.4.
 
 ## Changes
 
@@ -39,6 +47,15 @@ in particular:
 - A respondent with no subject record, which is what one auto-registered by access code is,
   can be read, and with SFTP delivery enabled its delivery is skipped with one warning naming
   the respondent ID (#113, UC-004 BR-010). New in 3.0.0-rc.3.
+- Relatives are drawn in the order they were entered; the relatives of one step came back in
+  any order (#116). New in 3.0.0-rc.4.
+- A half-sibling with cancer stays linked to the shared parent only; they were drawn as a full
+  sibling (#124). A pedigree generated before this fix is correct once regenerated. New in
+  3.0.0-rc.4.
+- The definition's revision is raised, so a site holding the earlier file takes this one as an
+  update, and when FHHS builds the filed document it resolves its own report addresses as a
+  site service too (#126). New in 3.0.0-rc.4.
+- Quarkus 3.40.2.1 and jsch 2.28.9. New in 3.0.0-rc.4.
 
 # Elicit FHHS 0.8.0 (2025-04-30)
 
