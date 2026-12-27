@@ -32,7 +32,7 @@ schedules that drive it:
   drains a queue of pending `RespondentPSA`/`Status` rows and generates and
   delivers (via SFTP) any family-history reports that haven't completed yet.
 - **Pedigree Drawing Service** — an external R service (using the
-  `kinship2` package) that FHHS calls to render the pedigree diagram
+  `Pedixplorer` package) that FHHS calls to render the pedigree diagram
   embedded in the family/cancer reports.
 - **Clinician / Participant** — the ultimate readers of the generated PDF
   reports, but they never call FHHS directly; they receive the PDF via the
@@ -43,7 +43,7 @@ schedules that drive it:
 - Generate a personal cancer-risk ("proband") report from a respondent's own
   answers.
 - Generate a cancer-risk summary report.
-- Generate a visual pedigree (via the external Kinship2-based service) from
+- Generate a visual pedigree (via the external Pedixplorer-based service) from
   the respondent's reported family structure and cancer history.
 - Generate a combined family-history PDF report (member summary, per-member
   detail, cancer-history counts by type) and deliver it, plus an XML metadata

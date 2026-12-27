@@ -530,7 +530,7 @@ public class FamilyManager {
 
     /**
      * Adjusts proband gender if marked as 'Other' and has children.
-     * Kinship2 pedigree tools cannot model an 'Other' parent, so the proband
+     * Pedixplorer pedigree tools cannot model an 'Other' parent, so the proband
      * is modeled as female with an unknown partner for visualization purposes.
      */
     private void setProbandSexIfOtherAndParent() {
