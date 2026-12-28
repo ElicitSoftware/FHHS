@@ -350,7 +350,7 @@ class FamilyManagerTest {
         Family family = manager.getFamily();
         FamilyMember proband = findByName(family, "Respondent");
 
-        assertEquals(2, proband.Sex, "Other+children proband must be remapped to female (Sex=2) for Kinship2");
+        assertEquals(2, proband.Sex, "Other+children proband must be remapped to female (Sex=2) for Pedixplorer");
     }
 
     @Test
