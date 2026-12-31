@@ -23,7 +23,7 @@ pedigree diagram, downloadable by both participants and clinicians.
 FHHS has no human users of its own — its "actors" are the systems and
 schedules that drive it:
 
-- **Survey Platform** — the Elicit Survey application. On respondent
+- **Survey Platform** — ElicitSurvey's Survey application. On respondent
   finalization it consults `post_survey_actions` and makes authenticated HTTP
   POST calls into FHHS's report endpoints (`/proband/report`,
   `/casummary/report`, `/pedigree/report`,
@@ -52,7 +52,7 @@ schedules that drive it:
   survey completion, and retry/recover pending work via a scheduled sweep of
   `post_survey_actions` status.
 - Operate as a stateless-per-request Quarkus service, backed by the shared
-  Elicit PostgreSQL database, deployable via Docker alongside Survey/Admin.
+  ElicitSurvey PostgreSQL database, deployable via Docker alongside Survey/Admin.
 
 ## Scope
 

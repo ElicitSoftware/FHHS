@@ -18,7 +18,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 /**
- * JPA entity representing status tracking for survey participants in the Elicit system.
+ * JPA entity representing status tracking for survey participants in the ElicitSurvey system.
  *
  * <p>This entity provides a comprehensive status tracking mechanism for survey participants,
  * capturing personal information, contact details, and survey participation status.

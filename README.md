@@ -62,7 +62,7 @@
     </ul>
     </p>
     <p>
-    The Elicit software package allows practices and researchers to use and maintain the FHHS on their own IT infrastructure for completely self-managed, secure data collection and analysis.<br>
+    The ElicitSurvey software package allows practices and researchers to use and maintain the FHHS on their own IT infrastructure for completely self-managed, secure data collection and analysis.<br>
     The surveys are used to generate a visual pedigree using R's <a href="https://bioconductor.org/packages/Pedixplorer/">Pedixplorer package</a>.
   </p>
 

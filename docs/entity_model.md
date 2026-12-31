@@ -17,7 +17,7 @@ erDiagram
 
 ### SURVEY
 
-A configured questionnaire (owned by Elicit Survey) that respondents complete; FHHS reads it only to resolve which post-survey actions and report definitions apply.
+A configured questionnaire (owned by ElicitSurvey's Survey application) that respondents complete; FHHS reads it only to resolve which post-survey actions and report definitions apply.
 
 | Attribute           | Description                                          | Data Type | Length/Precision | Validation Rules      |
 |----------------------|-------------------------------------------------------|-----------|-------------------|------------------------|
