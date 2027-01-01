@@ -51,7 +51,7 @@ public class ServiceToken {
     public static final int MIN_LENGTH = 32;
 
     /** UC-006 A6: the value the compose stack and the dev profile supply; never for a real site. */
-    static final String DEVELOPMENT_TOKEN = "elicit-dev-service-token-not-for-a-real-site";
+    static final String DEVELOPMENT_TOKEN = "survey-dev-service-token-not-for-a-real-site";
 
     /** What the readiness check and the startup warning say when no token is configured. */
     public static final String NOT_SET = VARIABLE + " is not set";
