@@ -55,7 +55,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class ManualSchemaMigratorUpgradeTest {
 
     private static final String PASSWORD = "SURVEYPW";
-    private static final String OWNER_USER = "elicit_owner";
+    private static final String OWNER_USER = "survey_db_owner";
 
     private PostgreSQLContainer container;
 
@@ -151,9 +151,9 @@ class ManualSchemaMigratorUpgradeTest {
 
     private Flyway flywayFor(String locations) {
         Map<String, String> placeholders = Map.of(
-                "survey_user", "survey_user",
-                "surveyadmin_user", "surveyadmin_user",
-                "surveyreport_user", "surveyreport_user");
+                "survey_user", "survey_db_user",
+                "surveyadmin_user", "survey_db_admin",
+                "surveyreport_user", "survey_db_report");
 
         return Flyway.configure()
                 .dataSource(container.getJdbcUrl(), OWNER_USER, PASSWORD)

@@ -204,7 +204,7 @@ class PDFServiceCallReportTest {
 
             assertEquals(1, calls.get());
             assertNull(presentedAuthorization, "the token must not reach an origin that is not trusted");
-            assertTrue(log.contains("ELICIT_SERVICE_TRUSTED_ORIGINS"), log.text());
+            assertTrue(log.contains("SURVEY_SERVICE_TRUSTED_ORIGINS"), log.text());
             assertFalse(log.contains(ServiceCalls.TOKEN), log.text());
         }
     }
@@ -244,7 +244,7 @@ class PDFServiceCallReportTest {
                 os.write(bytes);
             }
         });
-        siteServiceMapping = Map.of("elicit.services.fhhs.url", url + "prefix/");
+        siteServiceMapping = Map.of("survey.services.fhhs.url", url + "prefix/");
 
         try (LogCapture log = LogCapture.start()) {
             ReportResponse response = invokeCallReport("{service:fhhs}/casummary/report", 42L);
@@ -253,7 +253,7 @@ class PDFServiceCallReportTest {
             assertEquals("/prefix/casummary/report", path.get());
             assertEquals("Bearer " + ServiceCalls.TOKEN, presentedAuthorization);
             assertEquals("<p>ok</p>", response.innerHTML);
-            assertFalse(log.contains("ELICIT_SERVICE_TRUSTED_ORIGINS"), log.text());
+            assertFalse(log.contains("SURVEY_SERVICE_TRUSTED_ORIGINS"), log.text());
         }
     }
 
@@ -267,11 +267,11 @@ class PDFServiceCallReportTest {
 
             assertEquals(0, calls.get());
             String sentence = "The Cancer Summary report could not be generated (site service 'fhhs' is not mapped: "
-                    + "set elicit.services.fhhs.url (ELICIT_SERVICES_FHHS_URL)).";
+                    + "set survey.services.fhhs.url (SURVEY_SERVICES_FHHS_URL)).";
             assertEquals("Error: Cancer Summary", response.title);
             assertEquals(sentence, response.innerHTML);
             assertEquals(sentence, response.pdf.content[0].text);
-            assertTrue(log.contains("ELICIT_SERVICES_FHHS_URL"), log.text());
+            assertTrue(log.contains("SURVEY_SERVICES_FHHS_URL"), log.text());
         }
     }
 
@@ -279,7 +279,7 @@ class PDFServiceCallReportTest {
     @Test
     void callReport_wronglyMappedSiteService_makesNoCall() throws Exception {
         String url = startServer(200, "application/json", OK_BODY);
-        siteServiceMapping = Map.of("elicit.services.fhhs.url", url + "?x=1");
+        siteServiceMapping = Map.of("survey.services.fhhs.url", url + "?x=1");
 
         ReportResponse response = invokeCallReport("{service:fhhs}/casummary/report", 42L);
 
@@ -291,7 +291,7 @@ class PDFServiceCallReportTest {
     @Test
     void callReport_malformedSiteServiceReference_makesNoCall() throws Exception {
         String url = startServer(200, "application/json", OK_BODY);
-        siteServiceMapping = Map.of("elicit.services.fhhs.url", url);
+        siteServiceMapping = Map.of("survey.services.fhhs.url", url);
 
         ReportResponse response = invokeCallReport("{service:FHHS}/casummary/report", 42L);
 
@@ -304,7 +304,7 @@ class PDFServiceCallReportTest {
     void callReport_mappedSiteServiceWithoutAToken_makesNoCall() throws Exception {
         serviceToken = ServiceCalls.serviceTokenNotConfigured();
         String url = startServer(200, "application/json", OK_BODY);
-        siteServiceMapping = Map.of("elicit.services.fhhs.url", url);
+        siteServiceMapping = Map.of("survey.services.fhhs.url", url);
 
         ReportResponse response = invokeCallReport("{service:fhhs}/casummary/report", 42L);
 

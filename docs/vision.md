@@ -75,7 +75,7 @@ schedules that drive it:
 ## Non-Functional Priorities (see `docs/requirements.md` for measurable NFRs)
 
 - **Security**: every REST endpoint answers only a caller that presents the
-  platform service token (`ELICIT_SERVICE_TOKEN`); with no token configured
+  platform service token (`SURVEY_SERVICE_TOKEN`); with no token configured
   FHHS refuses every request rather than serve unauthenticated. The network
   boundary around FHHS stays in place beside it.
 - **Reliability**: family-history generation must not be lost if it fails

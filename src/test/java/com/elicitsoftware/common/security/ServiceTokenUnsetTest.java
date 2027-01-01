@@ -43,7 +43,7 @@ class ServiceTokenUnsetTest {
     public static class NoToken implements QuarkusTestProfile {
         @Override
         public Map<String, String> getConfigOverrides() {
-            return Map.of("elicit.service.token", "");
+            return Map.of("survey.service.token", "");
         }
     }
 
@@ -62,7 +62,7 @@ class ServiceTokenUnsetTest {
                 .then().statusCode(503)
                 .body("status", equalTo("DOWN"))
                 .body("checks.find { it.name == 'service-token' }.status", equalTo("DOWN"))
-                .body("checks.find { it.name == 'service-token' }.data.reason", equalTo("ELICIT_SERVICE_TOKEN is not set"));
+                .body("checks.find { it.name == 'service-token' }.data.reason", equalTo("SURVEY_SERVICE_TOKEN is not set"));
         given().when().get("/q/health/live").then().statusCode(200);
     }
 

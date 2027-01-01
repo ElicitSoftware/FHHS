@@ -42,16 +42,16 @@ import java.util.Set;
 public class ServiceToken {
 
     /** The environment variable an operator sets; named in every message. */
-    public static final String VARIABLE = "ELICIT_SERVICE_TOKEN";
+    public static final String VARIABLE = "SURVEY_SERVICE_TOKEN";
 
     /** The environment variable that lists the trusted origins. */
-    public static final String ORIGINS_VARIABLE = "ELICIT_SERVICE_TRUSTED_ORIGINS";
+    public static final String ORIGINS_VARIABLE = "SURVEY_SERVICE_TRUSTED_ORIGINS";
 
     /** UC-006 BR-007: the shortest token the application starts with. */
     public static final int MIN_LENGTH = 32;
 
     /** UC-006 A6: the value the compose stack and the dev profile supply; never for a real site. */
-    static final String DEVELOPMENT_TOKEN = "elicit-dev-service-token-not-for-a-real-site";
+    static final String DEVELOPMENT_TOKEN = "survey-dev-service-token-not-for-a-real-site";
 
     /** What the readiness check and the startup warning say when no token is configured. */
     public static final String NOT_SET = VARIABLE + " is not set";
@@ -68,20 +68,20 @@ public class ServiceToken {
      * Reads and checks the configuration. Runs at startup (see {@link #onStart}), so a token
      * that is too short or a trusted-origin entry that is not an origin fails the start.
      *
-     * @param token          {@code elicit.service.token}; empty or blank means not configured
-     * @param trustedOrigins {@code elicit.service.trusted-origins}, comma-separated origins
+     * @param token          {@code survey.service.token}; empty or blank means not configured
+     * @param trustedOrigins {@code survey.service.trusted-origins}, comma-separated origins
      * @param pedigreeUrl    {@code pedigree.url}, whose origin is trusted implicitly
      * @throws IllegalStateException for a token under {@link #MIN_LENGTH} characters (the
      *                               message carries neither the value nor its length) or an
      *                               entry that is not {@code scheme://host[:port]}
      */
     @Inject
-    public ServiceToken(@ConfigProperty(name = "elicit.service.token") Optional<String> token,
-                        @ConfigProperty(name = "elicit.service.trusted-origins") Optional<String> trustedOrigins,
+    public ServiceToken(@ConfigProperty(name = "survey.service.token") Optional<String> token,
+                        @ConfigProperty(name = "survey.service.trusted-origins") Optional<String> trustedOrigins,
                         @ConfigProperty(name = "pedigree.url") Optional<String> pedigreeUrl) {
         String value = token.map(String::strip).orElse("");
         if (!value.isEmpty() && value.length() < MIN_LENGTH) {
-            throw new IllegalStateException(VARIABLE + " (elicit.service.token) must be at least " + MIN_LENGTH
+            throw new IllegalStateException(VARIABLE + " (survey.service.token) must be at least " + MIN_LENGTH
                     + " characters long. Generate one with: openssl rand -hex 32");
         }
         this.token = value.isEmpty() ? null : value;
@@ -182,7 +182,7 @@ public class ServiceToken {
         boolean bare = uri != null && (uri.getRawPath() == null || uri.getRawPath().isEmpty())
                 && uri.getRawQuery() == null && uri.getRawFragment() == null;
         if (origin.isEmpty() || !bare) {
-            throw new IllegalStateException(ORIGINS_VARIABLE + " (elicit.service.trusted-origins) entry \"" + entry
+            throw new IllegalStateException(ORIGINS_VARIABLE + " (survey.service.trusted-origins) entry \"" + entry
                     + "\" is not an origin. Write each entry as scheme://host[:port] with http or https and no "
                     + "user information, path, query or fragment, separated by commas.");
         }
@@ -212,7 +212,7 @@ public class ServiceToken {
     void onStart(@Observes StartupEvent event) {
         // WARN, not INFO: containers run at WARN, and these are conditions an operator must act on.
         if (token == null) {
-            Log.warn(NOT_SET + " (elicit.service.token). This application is not ready: it refuses every "
+            Log.warn(NOT_SET + " (survey.service.token). This application is not ready: it refuses every "
                     + "request and calls no other service until the deployment's service token is supplied.");
         } else if (token.equals(DEVELOPMENT_TOKEN)) {
             Log.warn(VARIABLE + " is the well-known development value. Replace it before this application "

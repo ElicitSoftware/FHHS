@@ -1,19 +1,19 @@
-# Elicit FHHS 3.0.0-rc.5
+# ElicitSurvey FHHS 3.0.0-rc.6
 
-**Release date:** 2026-12-22
+**Release date:** 2026-12-31
 
-FHHS is released with the Elicit platform, at the platform's version. The platform's release
-notes (`docs/release-notes/3.0.0-rc.5.md` in the umbrella repository, ElicitSoftware/ElicitSurvey)
+FHHS is released with the ElicitSurvey platform, at the platform's version. The platform's release
+notes (`docs/release-notes/3.0.0-rc.6.md` in the umbrella repository, ElicitSoftware/ElicitSurvey)
 cover the upgrade from 2.x and the changes FHHS shares with Survey and Admin; what concerns FHHS
 in particular:
 
 ## Breaking changes
 
 - **The Family History Survey arrives by import.** FHHS no longer installs it. Apply
-  `family-history-survey.elicit` in Admin > Apply Survey Definition. Until then FHHS starts,
+  `family-history-survey.esurvey` in Admin > Apply Survey Definition. Until then FHHS starts,
   reports not ready on `/q/health/ready` and answers report requests with 503; it becomes ready
   on its next health check after the import, without a restart (UC-005).
-- **The service token is required.** Every path outside `/q` needs `ELICIT_SERVICE_TOKEN` as a
+- **The service token is required.** Every path outside `/q` needs `SURVEY_SERVICE_TOKEN` as a
   bearer token; without a configured token FHHS reports not ready and answers 503.
 - **SFTP delivery is off by default** (`family.history.sftp.enabled=true` turns it on), and the
   server's host key is verified against `family.history.sftp.knownHosts` (UC-004 BR-006).
@@ -21,9 +21,9 @@ in particular:
 - **No default database passwords.**
 - **Removed:** `GET /familyhistory/health` (use `/q/health/ready`) and the endpoints under
   `/familyhistory/debug`.
-- **The definition names FHHS as the site service `fhhs`.** `family-history-survey.elicit`
+- **The definition names FHHS as the site service `fhhs`.** `family-history-survey.esurvey`
   names its three reports and its post-survey action as `{service:fhhs}/...` instead of a host.
-  A site maps the name once, with `ELICIT_SERVICES_FHHS_URL` (`elicit.services.fhhs.url`) on
+  A site maps the name once, with `SURVEY_SERVICES_FHHS_URL` (`survey.services.fhhs.url`) on
   Survey, Admin and FHHS; an unmapped service is not called (umbrella UC-020 BR-010, UC-006
   BR-010). New in 3.0.0-rc.4.
 - **Relatives are numbered in the order they were entered** (#116). `Child_1`, `Aunt_2` and so

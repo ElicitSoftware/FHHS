@@ -26,7 +26,7 @@ Closes #
 
 - [ ] Flyway migration added to **both** `db/migration` and `db/migration-v3`
 - [ ] Brownfield verified with `resetDatabase.sh V2` from the umbrella (every FHHS change, not only migrations)
-- [ ] A change to `family-history-survey.elicit` verified greenfield (a V2 database cannot take an update of the definition)
+- [ ] A change to `family-history-survey.esurvey` verified greenfield (a V2 database cannot take an update of the definition)
 - [ ] The SFTP XML template still uses `{AccessCode}`; the respondent credential is never called a token
 - [ ] Cross-module change: the tracking issue in `ElicitSoftware/ElicitSurvey` and the sibling PRs are linked above
 - [ ] No AI co-author trailer in any commit message

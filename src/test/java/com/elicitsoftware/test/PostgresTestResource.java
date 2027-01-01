@@ -30,9 +30,9 @@ import java.util.Map;
  * <p>Neither datasource connects as a superuser, because neither does on a site. The
  * container's own {@code postgres} superuser runs one thing, {@code db/testcontainers-init.sql},
  * which prepares the cluster as the installation manual has an operator do it: the roles and
- * the two empty schemas. The {@code owner} datasource then connects as {@code elicit_owner},
+ * the two empty schemas. The {@code owner} datasource then connects as {@code survey_db_owner},
  * and Flyway applies the bootstrap and the full {@code db/migration} history as that role; the
- * default datasource connects as {@code survey_user}, with the grants Survey's and FHHS's
+ * default datasource connects as {@code survey_db_user}, with the grants Survey's and FHHS's
  * migrations give it and no others. A migration that needs more than the schema owner has, or
  * a table the application role was never granted, therefore fails here as it would on a site.</p>
  */
@@ -46,8 +46,8 @@ public class PostgresTestResource implements QuarkusTestResourceLifecycleManager
                     .withInitScript("db/testcontainers-init.sql");
 
     // The roles db/testcontainers-init.sql creates, with the password it gives both.
-    private static final String APPLICATION_USER = "survey_user";
-    private static final String OWNER_USER = "elicit_owner";
+    private static final String APPLICATION_USER = "survey_db_user";
+    private static final String OWNER_USER = "survey_db_owner";
     private static final String PASSWORD = "SURVEYPW";
 
     @Override
@@ -60,7 +60,7 @@ public class PostgresTestResource implements QuarkusTestResourceLifecycleManager
         config.put("quarkus.datasource.jdbc.url", url);
         config.put("quarkus.datasource.username", APPLICATION_USER);
         config.put("quarkus.datasource.password", PASSWORD);
-        // Owner datasource (runs Flyway as elicit_owner, here as on a site; same DB).
+        // Owner datasource (runs Flyway as survey_db_owner, here as on a site; same DB).
         config.put("quarkus.datasource.owner.jdbc.url", url);
         config.put("quarkus.datasource.owner.username", OWNER_USER);
         config.put("quarkus.datasource.owner.password", PASSWORD);

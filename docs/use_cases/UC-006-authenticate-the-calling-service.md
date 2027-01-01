@@ -11,9 +11,9 @@
 
 ## Preconditions
 
-- The deployment supplies one service token to every module (`ELICIT_SERVICE_TOKEN`, read as `elicit.service.token`), at least 32 characters long (C-010).
-- Where the survey definition's report addresses name a site service, `{service:<name>}/...` as the shipped Family History Survey's name `fhhs`, the deployment maps each name to the address at which FHHS reaches it, `ELICIT_SERVICES_<NAME>_URL` (`elicit.services.<name>.url`; BR-010, umbrella UC-020 BR-010).
-- Where a report address is a full address whose origin is not that of `pedigree.url`, the deployment lists its origin in `ELICIT_SERVICE_TRUSTED_ORIGINS` (`elicit.service.trusted-origins`), comma-separated, each `scheme://host[:port]`.
+- The deployment supplies one service token to every module (`SURVEY_SERVICE_TOKEN`, read as `survey.service.token`), at least 32 characters long (C-010).
+- Where the survey definition's report addresses name a site service, `{service:<name>}/...` as the shipped Family History Survey's name `fhhs`, the deployment maps each name to the address at which FHHS reaches it, `SURVEY_SERVICES_<NAME>_URL` (`survey.services.<name>.url`; BR-010, umbrella UC-020 BR-010).
+- Where a report address is a full address whose origin is not that of `pedigree.url`, the deployment lists its origin in `SURVEY_SERVICE_TRUSTED_ORIGINS` (`survey.service.trusted-origins`), comma-separated, each `scheme://host[:port]`.
 
 ## Main Success Scenario
 
@@ -40,25 +40,25 @@
 
 ### A3: No Token Is Configured
 
-**Trigger:** `ELICIT_SERVICE_TOKEN` is unset or blank when FHHS starts.
+**Trigger:** `SURVEY_SERVICE_TOKEN` is unset or blank when FHHS starts.
 **Flow:**
 
 1. The system starts and writes one warning naming the variable.
-2. The readiness probe reports not-ready through a check named `service-token` whose reason is "ELICIT_SERVICE_TOKEN is not set".
+2. The readiness probe reports not-ready through a check named `service-token` whose reason is "SURVEY_SERVICE_TOKEN is not set".
 3. Every request, with or without a header, is answered 503 with the body `{"error":"service token not configured"}` (BR-002).
 4. The system makes no outbound service call: a pedigree diagram is replaced by its placeholder (UC-003 A1) and a report that would be fetched for the delivery carries the error (UC-004 BR-004).
 5. The operator sets the variable and restarts FHHS. Use case continues at step 1.
 
 ### A4: The Configured Token Is Too Short
 
-**Trigger:** `ELICIT_SERVICE_TOKEN` is set to fewer than 32 characters.
+**Trigger:** `SURVEY_SERVICE_TOKEN` is set to fewer than 32 characters.
 **Flow:**
 
 1. The start fails. The message names the variable and the length required, and carries neither the value nor its length. Use case ends.
 
 ### A5: A Trusted-Origin Entry Is Not an Origin
 
-**Trigger:** An entry of `ELICIT_SERVICE_TRUSTED_ORIGINS` has no scheme or host, a scheme other than `http` or `https`, user information, a path, a query or a fragment.
+**Trigger:** An entry of `SURVEY_SERVICE_TRUSTED_ORIGINS` has no scheme or host, a scheme other than `http` or `https`, user information, a path, a query or a fragment.
 **Flow:**
 
 1. The start fails with a message naming the variable and the entry, so that a typing mistake is found by the operator and not by a call that silently went without the token. Use case ends.
@@ -72,7 +72,7 @@
 
 ### A7: A Report Address Is Not at a Trusted Origin
 
-**Trigger:** A full report address taken from the survey definition (one that names no site service) has an origin that is neither the origin of `pedigree.url` nor listed in `elicit.service.trusted-origins` (step 4).
+**Trigger:** A full report address taken from the survey definition (one that names no site service) has an origin that is neither the origin of `pedigree.url` nor listed in `survey.service.trusted-origins` (step 4).
 **Flow:**
 
 1. The system calls the address without the token and writes a warning naming the origin and the variable to list it in. What the called service answers is handled as for any report call (UC-004 BR-004).
@@ -90,7 +90,7 @@
 **Trigger:** A report address names a site service that is not mapped, is mapped to something that is not a usable address, or is written in a form that is not a site-service reference (BR-010) (step 4).
 **Flow:**
 
-1. The system does not make the call. The report's section carries the error with a sentence naming the setting to correct, for example "site service 'fhhs' is not mapped: set elicit.services.fhhs.url (ELICIT_SERVICES_FHHS_URL)" (UC-004 BR-004), and a warning in the log says the same, with the report's name.
+1. The system does not make the call. The report's section carries the error with a sentence naming the setting to correct, for example "site service 'fhhs' is not mapped: set survey.services.fhhs.url (SURVEY_SERVICES_FHHS_URL)" (UC-004 BR-004), and a warning in the log says the same, with the report's name.
 2. The remaining reports are still called and the document is still assembled.
 3. The operator maps the name and restarts FHHS; reports built from then on call the service. Use case ends.
 
@@ -128,7 +128,7 @@ The token is checked before the survey check of UC-005. A caller without the tok
 
 ### BR-006: Where FHHS Sends the Token
 
-FHHS presents the token to the Pedigree Drawing Service at `pedigree.url` on every call, and to a report address only when its origin is trusted. An origin is the lower-case scheme, the lower-case host and the effective port (80 or 443 when none is given). The address is parsed as a URI and its origin must equal a trusted origin exactly: there is no wildcard, prefix or suffix matching and no name resolution, and an address with user information, without a host, or with a scheme other than `http` or `https` never receives the token. The trusted origins are the entries of `elicit.service.trusted-origins` and the origin of `pedigree.url`. A report address that names a site service is resolved first (BR-010), and the call to the mapped address carries the token whatever its origin: the mapped address is deployment configuration, as `pedigree.url` is, so it needs no entry in `elicit.service.trusted-origins`. No redirect is followed on these calls.
+FHHS presents the token to the Pedigree Drawing Service at `pedigree.url` on every call, and to a report address only when its origin is trusted. An origin is the lower-case scheme, the lower-case host and the effective port (80 or 443 when none is given). The address is parsed as a URI and its origin must equal a trusted origin exactly: there is no wildcard, prefix or suffix matching and no name resolution, and an address with user information, without a host, or with a scheme other than `http` or `https` never receives the token. The trusted origins are the entries of `survey.service.trusted-origins` and the origin of `pedigree.url`. A report address that names a site service is resolved first (BR-010), and the call to the mapped address carries the token whatever its origin: the mapped address is deployment configuration, as `pedigree.url` is, so it needs no entry in `survey.service.trusted-origins`. No redirect is followed on these calls.
 
 ### BR-007: A Minimum Length
 
@@ -144,7 +144,7 @@ FHHS serves one survey (`family.history.survey.key`, UC-005). Every request that
 
 ### BR-010: A Report Address May Name a Site Service
 
-Following umbrella UC-020 BR-010, a report address may begin with `{service:<name>}` in place of a scheme and host, as in `{service:fhhs}/proband/report`. The name is lower-case letters, digits and hyphens, beginning with a letter, at most 63 characters; the reference stands only at the start, and the rest of the address is empty or begins with `/` and is kept as written. An address that begins `{service:` in any other form is malformed. FHHS maps the name in its own configuration, `elicit.services.<name>.url` (environment `ELICIT_SERVICES_<NAME>_URL`, the name upper-cased with each hyphen as `_`), read when the report is called. The mapped value is an absolute `http` or `https` address with a host and without user information, query or fragment; it may carry a path prefix. The address called is the mapped value without its trailing `/`, followed by the rest of the definition's address. An unmapped name, a mapped value that breaks these rules and a malformed reference are reported, never guessed (A9). An address with a scheme and host is called as written, as before (BR-006).
+Following umbrella UC-020 BR-010, a report address may begin with `{service:<name>}` in place of a scheme and host, as in `{service:fhhs}/proband/report`. The name is lower-case letters, digits and hyphens, beginning with a letter, at most 63 characters; the reference stands only at the start, and the rest of the address is empty or begins with `/` and is kept as written. An address that begins `{service:` in any other form is malformed. FHHS maps the name in its own configuration, `survey.services.<name>.url` (environment `SURVEY_SERVICES_<NAME>_URL`, the name upper-cased with each hyphen as `_`), read when the report is called. The mapped value is an absolute `http` or `https` address with a host and without user information, query or fragment; it may carry a path prefix. The address called is the mapped value without its trailing `/`, followed by the rest of the definition's address. An unmapped name, a mapped value that breaks these rules and a malformed reference are reported, never guessed (A9). An address with a scheme and host is called as written, as before (BR-006).
 
 ---
 

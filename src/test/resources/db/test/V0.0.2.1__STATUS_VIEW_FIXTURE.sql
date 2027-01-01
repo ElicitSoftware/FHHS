@@ -42,4 +42,4 @@ INSERT INTO survey.respondents (id, first_access_dt, finalized_dt, active, login
 VALUES (9113, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 1, 1, 'Fx113NoSubj');
 
 -- As Admin V0.0.27 grants it.
-GRANT SELECT ON survey.status TO survey_user;
+GRANT SELECT ON survey.status TO survey_db_user;

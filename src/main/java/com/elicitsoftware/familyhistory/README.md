@@ -69,7 +69,7 @@ The migration file is located at:
 **POST** `/familyhistory/generate`
 
 Triggers family history report generation for a respondent. Like every FHHS endpoint it
-requires the platform service token (`Authorization: Bearer <ELICIT_SERVICE_TOKEN>`,
+requires the platform service token (`Authorization: Bearer <SURVEY_SERVICE_TOKEN>`,
 UC-006); a request without it is answered 401.
 
 **Request Body:**
@@ -133,7 +133,7 @@ You can test the service manually by calling the endpoint:
 
 ```bash
 curl -X POST http://localhost:8082/familyhistory/generate \
-  -H "Authorization: Bearer $ELICIT_SERVICE_TOKEN" \
+  -H "Authorization: Bearer $SURVEY_SERVICE_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"id": 1}'
 ```
@@ -181,7 +181,7 @@ The service includes comprehensive error handling and logging. Monitor the logs 
 ## Security Considerations
 
 1. **SFTP Credentials**: Store SFTP credentials securely (consider using Quarkus Vault extension)
-2. **Access Control**: Every endpoint requires the platform service token (UC-006). Supply `ELICIT_SERVICE_TOKEN` (at least 32 characters, the same value for every module) from the deployment's secret store, and keep FHHS on a private network as well
+2. **Access Control**: Every endpoint requires the platform service token (UC-006). Supply `SURVEY_SERVICE_TOKEN` (at least 32 characters, the same value for every module) from the deployment's secret store, and keep FHHS on a private network as well
 3. **Data Encryption**: Consider encrypting sensitive data in transit and at rest
 4. **Audit Logging**: Implement audit trails for report generation activities
 

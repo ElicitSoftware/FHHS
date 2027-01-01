@@ -51,7 +51,7 @@ class DatabaseRolesTest {
     @Test
     @Transactional
     void applicationConnectsAsSurveyUserWithoutSuperuser() {
-        assertEquals("survey_user", entityManager.createNativeQuery("SELECT current_user").getSingleResult());
+        assertEquals("survey_db_user", entityManager.createNativeQuery("SELECT current_user").getSingleResult());
         assertFalse((Boolean) entityManager
                         .createNativeQuery("SELECT rolsuper FROM pg_roles WHERE rolname = current_user").getSingleResult(),
                 "the application role is not a superuser");
@@ -83,7 +83,7 @@ class DatabaseRolesTest {
                              + "has_database_privilege(current_user, current_database(), 'CREATE') "
                              + "FROM pg_roles WHERE rolname = current_user")) {
             assertTrue(row.next());
-            assertEquals("elicit_owner", row.getString(1));
+            assertEquals("survey_db_owner", row.getString(1));
             assertFalse(row.getBoolean(2), "the schema owner is not a superuser");
             assertFalse(row.getBoolean(3), "the schema owner cannot create roles");
             assertFalse(row.getBoolean(4), "the schema owner cannot create databases");
