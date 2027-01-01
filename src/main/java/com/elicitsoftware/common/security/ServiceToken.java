@@ -42,10 +42,10 @@ import java.util.Set;
 public class ServiceToken {
 
     /** The environment variable an operator sets; named in every message. */
-    public static final String VARIABLE = "ELICIT_SERVICE_TOKEN";
+    public static final String VARIABLE = "SURVEY_SERVICE_TOKEN";
 
     /** The environment variable that lists the trusted origins. */
-    public static final String ORIGINS_VARIABLE = "ELICIT_SERVICE_TRUSTED_ORIGINS";
+    public static final String ORIGINS_VARIABLE = "SURVEY_SERVICE_TRUSTED_ORIGINS";
 
     /** UC-006 BR-007: the shortest token the application starts with. */
     public static final int MIN_LENGTH = 32;

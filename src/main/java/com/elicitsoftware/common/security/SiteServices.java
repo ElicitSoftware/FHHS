@@ -25,8 +25,8 @@ import java.util.regex.Pattern;
 /**
  * UC-006 BR-010 (umbrella UC-020 BR-010): a report address may name a <em>site service</em>,
  * {@code {service:<name>}/<path>}, in place of a scheme and host. The site maps the name once in
- * configuration, {@code elicit.services.<name>.url} (environment
- * {@code ELICIT_SERVICES_<NAME>_URL}), and this bean turns such an address into the one to call.
+ * configuration, {@code survey.services.<name>.url} (environment
+ * {@code SURVEY_SERVICES_<NAME>_URL}), and this bean turns such an address into the one to call.
  *
  * <p>The mapping is read when the address is resolved, not at startup, because the names come
  * from the survey definition. A name that is not mapped, a mapped value that is not a usable
@@ -53,7 +53,7 @@ public class SiteServices {
     /**
      * For tests and callers without CDI.
      *
-     * @param lookup the configuration lookup, from a key such as {@code elicit.services.fhhs.url}
+     * @param lookup the configuration lookup, from a key such as {@code survey.services.fhhs.url}
      *               to its value; an empty or blank value means not mapped
      */
     public SiteServices(Function<String, Optional<String>> lookup) {
@@ -65,14 +65,14 @@ public class SiteServices {
         return address != null && address.startsWith(PREFIX);
     }
 
-    /** The configuration key that maps the name: {@code elicit.services.<name>.url}. */
+    /** The configuration key that maps the name: {@code survey.services.<name>.url}. */
     public static String settingFor(String name) {
-        return "elicit.services." + name + ".url";
+        return "survey.services." + name + ".url";
     }
 
     /** The environment variable that maps the name: upper-cased, each hyphen as {@code _}. */
     public static String variableFor(String name) {
-        return "ELICIT_SERVICES_" + name.toUpperCase(Locale.ROOT).replace('-', '_') + "_URL";
+        return "SURVEY_SERVICES_" + name.toUpperCase(Locale.ROOT).replace('-', '_') + "_URL";
     }
 
     /**

@@ -11,6 +11,7 @@ package com.elicitsoftware.common.security;
  * ***LICENSE_END***
  */
 
+import io.smallrye.config.EnvConfigSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -36,7 +37,7 @@ class SiteServicesTest {
     }
 
     private static SiteServices fhhsAt(String url) {
-        return mapping(Map.of("elicit.services.fhhs.url", url));
+        return mapping(Map.of("survey.services.fhhs.url", url));
     }
 
     /** BR-010: only an address beginning {service: is a site-service reference. */
@@ -53,9 +54,19 @@ class SiteServicesTest {
     /** BR-010: the setting and its environment variable, upper-cased with each hyphen as _. */
     @Test
     void settingAndVariableNames() {
-        assertEquals("elicit.services.fhhs.url", SiteServices.settingFor("fhhs"));
-        assertEquals("ELICIT_SERVICES_FHHS_URL", SiteServices.variableFor("fhhs"));
-        assertEquals("ELICIT_SERVICES_RISK_MODEL_2_URL", SiteServices.variableFor("risk-model-2"));
+        assertEquals("survey.services.fhhs.url", SiteServices.settingFor("fhhs"));
+        assertEquals("SURVEY_SERVICES_FHHS_URL", SiteServices.variableFor("fhhs"));
+        assertEquals("SURVEY_SERVICES_RISK_MODEL_2_URL", SiteServices.variableFor("risk-model-2"));
+    }
+
+    /** UC-006 BR-010: the environment variable maps the setting as MicroProfile Config reads it. */
+    @Test
+    void settingIsReadFromTheEnvironmentVariable() {
+        EnvConfigSource environment = new EnvConfigSource(
+                Map.of(SiteServices.variableFor("risk-model-2"), "http://risk:9000"), 300);
+        assertEquals("http://risk:9000", environment.getValue(SiteServices.settingFor("risk-model-2")));
+        SiteServices fromEnvironment = new SiteServices(key -> Optional.ofNullable(environment.getValue(key)));
+        assertEquals(URI.create("http://risk:9000/score"), fromEnvironment.resolve("{service:risk-model-2}/score"));
     }
 
     /** BR-010: the mapped address without its trailing / followed by the rest as written. */
@@ -100,7 +111,7 @@ class SiteServicesTest {
     void resolve_unmappedNamesTheSetting() {
         SiteServices.UnresolvedSiteService e = assertThrows(SiteServices.UnresolvedSiteService.class,
                 () -> mapping(Map.of()).resolve("{service:fhhs}/proband/report"));
-        assertEquals("site service 'fhhs' is not mapped: set elicit.services.fhhs.url (ELICIT_SERVICES_FHHS_URL)",
+        assertEquals("site service 'fhhs' is not mapped: set survey.services.fhhs.url (SURVEY_SERVICES_FHHS_URL)",
                 e.getMessage());
         assertThrows(SiteServices.UnresolvedSiteService.class, () -> fhhsAt("  ").resolve("{service:fhhs}/r"));
     }
@@ -113,7 +124,7 @@ class SiteServicesTest {
         SiteServices.UnresolvedSiteService e = assertThrows(SiteServices.UnresolvedSiteService.class,
                 () -> fhhsAt(mapped).resolve("{service:fhhs}/proband/report"));
         assertTrue(e.getMessage().startsWith("site service 'fhhs' is not mapped to a usable address: set "
-                + "elicit.services.fhhs.url (ELICIT_SERVICES_FHHS_URL)"), e.getMessage());
+                + "survey.services.fhhs.url (SURVEY_SERVICES_FHHS_URL)"), e.getMessage());
         assertFalse(e.getMessage().contains("secret"), "the mapped value is not repeated");
     }
 

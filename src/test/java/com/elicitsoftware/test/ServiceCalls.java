@@ -46,7 +46,7 @@ public final class ServiceCalls {
         return new ServiceToken(Optional.of(TOKEN), Optional.of(trustedOrigins), Optional.of("http://localhost:8083/svg"));
     }
 
-    /** What a deployment without {@code ELICIT_SERVICE_TOKEN} has. */
+    /** What a deployment without {@code SURVEY_SERVICE_TOKEN} has. */
     public static ServiceToken serviceTokenNotConfigured() {
         return new ServiceToken(Optional.empty(), Optional.empty(), Optional.of("http://localhost:8083/svg"));
     }

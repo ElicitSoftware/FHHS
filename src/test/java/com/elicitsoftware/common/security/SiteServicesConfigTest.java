@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * UC-006 BR-010: the bean reads elicit.services.&lt;name&gt;.url from the application's
+ * UC-006 BR-010: the bean reads survey.services.&lt;name&gt;.url from the application's
  * configuration when it resolves an address (the %test profile maps fhhs and risk-model).
  */
 @QuarkusTest

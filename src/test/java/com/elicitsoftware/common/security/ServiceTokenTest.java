@@ -80,7 +80,7 @@ class ServiceTokenTest {
 
         IllegalStateException failure = assertThrows(IllegalStateException.class, () -> token(tooShort, null));
 
-        assertTrue(failure.getMessage().contains("ELICIT_SERVICE_TOKEN"), failure.getMessage());
+        assertTrue(failure.getMessage().contains("SURVEY_SERVICE_TOKEN"), failure.getMessage());
         assertTrue(failure.getMessage().contains("at least 32 characters"), failure.getMessage());
         assertFalse(failure.getMessage().contains(tooShort), "the value is never printed");
         assertFalse(failure.getMessage().contains("31"), "nor its length");
@@ -102,7 +102,7 @@ class ServiceTokenTest {
             token(null, null).onStart(null);
 
             assertEquals(1, log.messages().size(), log.text());
-            assertTrue(log.contains("ELICIT_SERVICE_TOKEN is not set"), log.text());
+            assertTrue(log.contains("SURVEY_SERVICE_TOKEN is not set"), log.text());
         }
     }
 
@@ -256,7 +256,7 @@ class ServiceTokenTest {
         IllegalStateException failure = assertThrows(IllegalStateException.class,
                 () -> token(ServiceCalls.TOKEN, "http://good:8080," + entry));
 
-        assertTrue(failure.getMessage().contains("ELICIT_SERVICE_TRUSTED_ORIGINS"), failure.getMessage());
+        assertTrue(failure.getMessage().contains("SURVEY_SERVICE_TRUSTED_ORIGINS"), failure.getMessage());
         assertTrue(failure.getMessage().contains("\"" + entry + "\""), failure.getMessage());
         assertFalse(failure.getMessage().contains(ServiceCalls.TOKEN));
     }
