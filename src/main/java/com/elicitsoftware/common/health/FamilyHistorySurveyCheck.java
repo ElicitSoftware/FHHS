@@ -94,7 +94,7 @@ public class FamilyHistorySurveyCheck {
                     + "application is not ready and refuses report requests until then.";
         }
         return "The Family History Survey (key " + surveyKey + ") is not in this database. Import "
-                + "FHHS/family-history-survey.elicit through Admin > Apply Survey Definition; this application "
+                + "FHHS/family-history-survey.esurvey through Admin > Apply Survey Definition; this application "
                 + "is not ready and refuses report requests until then.";
     }
 

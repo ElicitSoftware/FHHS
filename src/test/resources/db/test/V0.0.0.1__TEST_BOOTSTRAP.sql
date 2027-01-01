@@ -689,67 +689,67 @@ CREATE TABLE IF NOT EXISTS report_family_history_survey.fact_sections_view
 
 -- -----------------------------------------------------------------------------
 -- 11. The grants a site's database carries on these objects before FHHS's own
---    migrations run: the ones Survey's migrations give survey_user on its
+--    migrations run: the ones Survey's migrations give survey_db_user on its
 --    tables and sequences (Survey V001 and later), and the ones Survey's
 --    reporting schema build gives on the survey's star. FHHS connects as
---    survey_user, so anything missing from here and from db/migration is
+--    survey_db_user, so anything missing from here and from db/migration is
 --    refused in a test as it would be on a site.
 -- -----------------------------------------------------------------------------
-GRANT USAGE ON SCHEMA report_family_history_survey TO survey_user, surveyreport_user;
+GRANT USAGE ON SCHEMA report_family_history_survey TO survey_db_user, survey_db_report;
 
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.surveys TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.respondents TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.reports TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.dimensions TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.ontology TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.select_groups TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.question_types TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.questions TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.sections TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.sections_questions TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.steps TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.steps_sections TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.metadata TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.select_items TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.operator_types TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.action_types TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.relationships TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.post_survey_actions TO survey_user;
-GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.respondent_psa TO survey_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.surveys TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.respondents TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.reports TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.dimensions TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.ontology TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.select_groups TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.question_types TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.questions TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.sections TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.sections_questions TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.steps TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.steps_sections TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.metadata TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.select_items TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.operator_types TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.action_types TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.relationships TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.post_survey_actions TO survey_db_user;
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE survey.respondent_psa TO survey_db_user;
 
-GRANT USAGE ON SEQUENCE survey.surveys_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.respondents_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.reports_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.select_groups_durable_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.select_items_durable_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.questions_durable_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.sections_durable_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.steps_durable_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.steps_sections_durable_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.sections_questions_durable_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.relationships_durable_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.dimensions_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.ontology_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.select_groups_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.question_types_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.questions_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.sections_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.sections_questions_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.steps_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.steps_sections_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.metadata_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.select_items_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.operator_types_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.action_types_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.relationships_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.post_survey_actions_seq TO survey_user;
-GRANT USAGE ON SEQUENCE survey.respondent_psa_seq TO survey_user;
+GRANT USAGE ON SEQUENCE survey.surveys_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.respondents_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.reports_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.select_groups_durable_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.select_items_durable_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.questions_durable_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.sections_durable_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.steps_durable_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.steps_sections_durable_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.sections_questions_durable_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.relationships_durable_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.dimensions_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.ontology_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.select_groups_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.question_types_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.questions_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.sections_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.sections_questions_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.steps_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.steps_sections_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.metadata_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.select_items_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.operator_types_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.action_types_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.relationships_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.post_survey_actions_seq TO survey_db_user;
+GRANT USAGE ON SEQUENCE survey.respondent_psa_seq TO survey_db_user;
 
-GRANT INSERT, SELECT, UPDATE ON report_family_history_survey.dim_step TO survey_user;
-GRANT SELECT ON report_family_history_survey.dim_step TO surveyreport_user;
-GRANT INSERT, SELECT, UPDATE ON report_family_history_survey.dim_section TO survey_user;
-GRANT SELECT ON report_family_history_survey.dim_section TO surveyreport_user;
-GRANT INSERT, SELECT, UPDATE ON report_family_history_survey.fact_sections TO survey_user;
-GRANT SELECT ON report_family_history_survey.fact_sections TO surveyreport_user;
-GRANT SELECT ON report_family_history_survey.fact_respondents TO survey_user, surveyreport_user;
-GRANT SELECT ON report_family_history_survey.fact_sections_view TO survey_user, surveyreport_user;
+GRANT INSERT, SELECT, UPDATE ON report_family_history_survey.dim_step TO survey_db_user;
+GRANT SELECT ON report_family_history_survey.dim_step TO survey_db_report;
+GRANT INSERT, SELECT, UPDATE ON report_family_history_survey.dim_section TO survey_db_user;
+GRANT SELECT ON report_family_history_survey.dim_section TO survey_db_report;
+GRANT INSERT, SELECT, UPDATE ON report_family_history_survey.fact_sections TO survey_db_user;
+GRANT SELECT ON report_family_history_survey.fact_sections TO survey_db_report;
+GRANT SELECT ON report_family_history_survey.fact_respondents TO survey_db_user, survey_db_report;
+GRANT SELECT ON report_family_history_survey.fact_sections_view TO survey_db_user, survey_db_report;

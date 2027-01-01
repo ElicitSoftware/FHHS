@@ -32,17 +32,17 @@
 -- -----------------------------------------------------------------------------
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'surveyadmin_user') THEN
-        CREATE ROLE surveyadmin_user;
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'survey_db_admin') THEN
+        CREATE ROLE survey_db_admin;
     END IF;
-    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'survey_user') THEN
-        CREATE ROLE survey_user;
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'survey_db_user') THEN
+        CREATE ROLE survey_db_user;
     END IF;
-    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'elicit_owner') THEN
-        CREATE ROLE elicit_owner;
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'survey_db_owner') THEN
+        CREATE ROLE survey_db_owner;
     END IF;
-    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'surveyreport_user') THEN
-        CREATE ROLE surveyreport_user;
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'survey_db_report') THEN
+        CREATE ROLE survey_db_report;
     END IF;
 END
 $$;
@@ -633,5 +633,5 @@ CREATE TABLE IF NOT EXISTS surveyreport.fact_sections_view
 -- 11. Let the application roles use the schemas (postgres owns every object
 --    here, so the later per-object GRANTs in db/migration succeed regardless).
 -- -----------------------------------------------------------------------------
-GRANT USAGE ON SCHEMA survey TO survey_user, surveyadmin_user;
-GRANT USAGE ON SCHEMA surveyreport TO survey_user, surveyadmin_user, surveyreport_user;
+GRANT USAGE ON SCHEMA survey TO survey_db_user, survey_db_admin;
+GRANT USAGE ON SCHEMA surveyreport TO survey_db_user, survey_db_admin, survey_db_report;
