@@ -69,7 +69,7 @@ public class ServiceToken {
      * that is too short or a trusted-origin entry that is not an origin fails the start.
      *
      * @param token          {@code survey.service.token}; empty or blank means not configured
-     * @param trustedOrigins {@code elicit.service.trusted-origins}, comma-separated origins
+     * @param trustedOrigins {@code survey.service.trusted-origins}, comma-separated origins
      * @param pedigreeUrl    {@code pedigree.url}, whose origin is trusted implicitly
      * @throws IllegalStateException for a token under {@link #MIN_LENGTH} characters (the
      *                               message carries neither the value nor its length) or an
@@ -77,7 +77,7 @@ public class ServiceToken {
      */
     @Inject
     public ServiceToken(@ConfigProperty(name = "survey.service.token") Optional<String> token,
-                        @ConfigProperty(name = "elicit.service.trusted-origins") Optional<String> trustedOrigins,
+                        @ConfigProperty(name = "survey.service.trusted-origins") Optional<String> trustedOrigins,
                         @ConfigProperty(name = "pedigree.url") Optional<String> pedigreeUrl) {
         String value = token.map(String::strip).orElse("");
         if (!value.isEmpty() && value.length() < MIN_LENGTH) {
@@ -182,7 +182,7 @@ public class ServiceToken {
         boolean bare = uri != null && (uri.getRawPath() == null || uri.getRawPath().isEmpty())
                 && uri.getRawQuery() == null && uri.getRawFragment() == null;
         if (origin.isEmpty() || !bare) {
-            throw new IllegalStateException(ORIGINS_VARIABLE + " (elicit.service.trusted-origins) entry \"" + entry
+            throw new IllegalStateException(ORIGINS_VARIABLE + " (survey.service.trusted-origins) entry \"" + entry
                     + "\" is not an origin. Write each entry as scheme://host[:port] with http or https and no "
                     + "user information, path, query or fragment, separated by commas.");
         }

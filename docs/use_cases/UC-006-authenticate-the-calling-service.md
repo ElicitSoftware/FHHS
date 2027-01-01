@@ -13,7 +13,7 @@
 
 - The deployment supplies one service token to every module (`SURVEY_SERVICE_TOKEN`, read as `survey.service.token`), at least 32 characters long (C-010).
 - Where the survey definition's report addresses name a site service, `{service:<name>}/...` as the shipped Family History Survey's name `fhhs`, the deployment maps each name to the address at which FHHS reaches it, `SURVEY_SERVICES_<NAME>_URL` (`survey.services.<name>.url`; BR-010, umbrella UC-020 BR-010).
-- Where a report address is a full address whose origin is not that of `pedigree.url`, the deployment lists its origin in `SURVEY_SERVICE_TRUSTED_ORIGINS` (`elicit.service.trusted-origins`), comma-separated, each `scheme://host[:port]`.
+- Where a report address is a full address whose origin is not that of `pedigree.url`, the deployment lists its origin in `SURVEY_SERVICE_TRUSTED_ORIGINS` (`survey.service.trusted-origins`), comma-separated, each `scheme://host[:port]`.
 
 ## Main Success Scenario
 
@@ -72,7 +72,7 @@
 
 ### A7: A Report Address Is Not at a Trusted Origin
 
-**Trigger:** A full report address taken from the survey definition (one that names no site service) has an origin that is neither the origin of `pedigree.url` nor listed in `elicit.service.trusted-origins` (step 4).
+**Trigger:** A full report address taken from the survey definition (one that names no site service) has an origin that is neither the origin of `pedigree.url` nor listed in `survey.service.trusted-origins` (step 4).
 **Flow:**
 
 1. The system calls the address without the token and writes a warning naming the origin and the variable to list it in. What the called service answers is handled as for any report call (UC-004 BR-004).
@@ -128,7 +128,7 @@ The token is checked before the survey check of UC-005. A caller without the tok
 
 ### BR-006: Where FHHS Sends the Token
 
-FHHS presents the token to the Pedigree Drawing Service at `pedigree.url` on every call, and to a report address only when its origin is trusted. An origin is the lower-case scheme, the lower-case host and the effective port (80 or 443 when none is given). The address is parsed as a URI and its origin must equal a trusted origin exactly: there is no wildcard, prefix or suffix matching and no name resolution, and an address with user information, without a host, or with a scheme other than `http` or `https` never receives the token. The trusted origins are the entries of `elicit.service.trusted-origins` and the origin of `pedigree.url`. A report address that names a site service is resolved first (BR-010), and the call to the mapped address carries the token whatever its origin: the mapped address is deployment configuration, as `pedigree.url` is, so it needs no entry in `elicit.service.trusted-origins`. No redirect is followed on these calls.
+FHHS presents the token to the Pedigree Drawing Service at `pedigree.url` on every call, and to a report address only when its origin is trusted. An origin is the lower-case scheme, the lower-case host and the effective port (80 or 443 when none is given). The address is parsed as a URI and its origin must equal a trusted origin exactly: there is no wildcard, prefix or suffix matching and no name resolution, and an address with user information, without a host, or with a scheme other than `http` or `https` never receives the token. The trusted origins are the entries of `survey.service.trusted-origins` and the origin of `pedigree.url`. A report address that names a site service is resolved first (BR-010), and the call to the mapped address carries the token whatever its origin: the mapped address is deployment configuration, as `pedigree.url` is, so it needs no entry in `survey.service.trusted-origins`. No redirect is followed on these calls.
 
 ### BR-007: A Minimum Length
 
