@@ -11,7 +11,7 @@
 
 ## Preconditions
 
-- The deployment supplies one service token to every module (`SURVEY_SERVICE_TOKEN`, read as `elicit.service.token`), at least 32 characters long (C-010).
+- The deployment supplies one service token to every module (`SURVEY_SERVICE_TOKEN`, read as `survey.service.token`), at least 32 characters long (C-010).
 - Where the survey definition's report addresses name a site service, `{service:<name>}/...` as the shipped Family History Survey's name `fhhs`, the deployment maps each name to the address at which FHHS reaches it, `SURVEY_SERVICES_<NAME>_URL` (`survey.services.<name>.url`; BR-010, umbrella UC-020 BR-010).
 - Where a report address is a full address whose origin is not that of `pedigree.url`, the deployment lists its origin in `SURVEY_SERVICE_TRUSTED_ORIGINS` (`elicit.service.trusted-origins`), comma-separated, each `scheme://host[:port]`.
 

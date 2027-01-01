@@ -68,7 +68,7 @@ public class ServiceToken {
      * Reads and checks the configuration. Runs at startup (see {@link #onStart}), so a token
      * that is too short or a trusted-origin entry that is not an origin fails the start.
      *
-     * @param token          {@code elicit.service.token}; empty or blank means not configured
+     * @param token          {@code survey.service.token}; empty or blank means not configured
      * @param trustedOrigins {@code elicit.service.trusted-origins}, comma-separated origins
      * @param pedigreeUrl    {@code pedigree.url}, whose origin is trusted implicitly
      * @throws IllegalStateException for a token under {@link #MIN_LENGTH} characters (the
@@ -76,12 +76,12 @@ public class ServiceToken {
      *                               entry that is not {@code scheme://host[:port]}
      */
     @Inject
-    public ServiceToken(@ConfigProperty(name = "elicit.service.token") Optional<String> token,
+    public ServiceToken(@ConfigProperty(name = "survey.service.token") Optional<String> token,
                         @ConfigProperty(name = "elicit.service.trusted-origins") Optional<String> trustedOrigins,
                         @ConfigProperty(name = "pedigree.url") Optional<String> pedigreeUrl) {
         String value = token.map(String::strip).orElse("");
         if (!value.isEmpty() && value.length() < MIN_LENGTH) {
-            throw new IllegalStateException(VARIABLE + " (elicit.service.token) must be at least " + MIN_LENGTH
+            throw new IllegalStateException(VARIABLE + " (survey.service.token) must be at least " + MIN_LENGTH
                     + " characters long. Generate one with: openssl rand -hex 32");
         }
         this.token = value.isEmpty() ? null : value;
@@ -212,7 +212,7 @@ public class ServiceToken {
     void onStart(@Observes StartupEvent event) {
         // WARN, not INFO: containers run at WARN, and these are conditions an operator must act on.
         if (token == null) {
-            Log.warn(NOT_SET + " (elicit.service.token). This application is not ready: it refuses every "
+            Log.warn(NOT_SET + " (survey.service.token). This application is not ready: it refuses every "
                     + "request and calls no other service until the deployment's service token is supplied.");
         } else if (token.equals(DEVELOPMENT_TOKEN)) {
             Log.warn(VARIABLE + " is the well-known development value. Replace it before this application "

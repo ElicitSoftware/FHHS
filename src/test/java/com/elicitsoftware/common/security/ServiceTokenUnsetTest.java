@@ -43,7 +43,7 @@ class ServiceTokenUnsetTest {
     public static class NoToken implements QuarkusTestProfile {
         @Override
         public Map<String, String> getConfigOverrides() {
-            return Map.of("elicit.service.token", "");
+            return Map.of("survey.service.token", "");
         }
     }
 

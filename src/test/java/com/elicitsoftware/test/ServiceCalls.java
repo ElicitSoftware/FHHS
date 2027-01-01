@@ -25,7 +25,7 @@ import java.util.Optional;
  */
 public final class ServiceCalls {
 
-    /** The value of {@code %test.elicit.service.token} in {@code src/test/resources/application.properties}. */
+    /** The value of {@code %test.survey.service.token} in {@code src/test/resources/application.properties}. */
     public static final String TOKEN = "fhhs-test-service-token-0123456789-abcdefghij";
 
     private ServiceCalls() {
